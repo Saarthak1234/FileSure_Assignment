@@ -13,14 +13,14 @@ function cell(value) {
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
-// Builds the whole file: one heading row, then one row for each result.
+// Builds the whole file: one heading row, then one row for each different number.
+// Repeated numbers list their lines (the first 100) and how many times they were entered.
 // Takes the results from checkList(). Used by: download() in app.js.
 export function toCsv(results) {
   const rows = results.map((r) => [
-    r.line, r.raw, r.id, LABELS[r.status], r.kind, r.listing, r.state, r.year, r.type,
+    r.copies.map((c) => c.line).slice(0, 100).join(', '), r.copies.length, r.raw, r.id, LABELS[r.status], r.kind, r.listing, r.state, r.year, r.type,
     [...r.problems, ...r.warnings].join(' '), r.suggestion,
-    r.duplicateOf ? `Same as line ${r.duplicateOf}` : '',
   ]);
-  const head = ['Line', 'You entered', 'Read as', 'Result', 'Company or LLP', 'Listing', 'State', 'Year', 'Type', 'Notes', 'Suggested fix', 'Duplicate'];
+  const head = ['Lines', 'Times entered', 'You entered', 'Read as', 'Result', 'Company or LLP', 'Listing', 'State', 'Year', 'Type', 'Notes', 'Suggested fix'];
   return [head, ...rows].map((row) => row.map(cell).join(',')).join('\r\n');
 }

@@ -27,10 +27,11 @@ There is nothing to install or build. You need Node 20 or later for the tests an
 | `docs/RULES.md` | The rules, their sources and what is still unconfirmed |
 | `ai-chats/` | The full AI chats for this project |
 
-Pasted text goes from `app.js` to `checkList()`, which splits it, checks each entry and marks duplicates. `app.js` then draws the results. Pasted numbers never leave the browser.
+Pasted text goes from `app.js` to `checkList()`, which splits it, checks each entry and joins duplicates into one result. `app.js` then draws the results. Pasted numbers never leave the browser.
 
 ## Choices
 
 - **Fixes are suggested, never applied on their own.** Spaces, hyphens and lowercase are ignored, but no letter or digit changes until you choose "Use this".
+- **Duplicates are shown once**, with the lines they came from. Counts and the download ignore repeats.
 - **"Valid format", not "valid company".** The format cannot show that a company exists.
 - **LLPINs show no state, year or listing status**, because the number does not contain them.

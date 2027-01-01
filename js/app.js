@@ -5,8 +5,8 @@
 //                                         -> draw() -> drawExample()  nothing entered
 //                                                   -> drawSingle()   one number
 //                                                   -> drawList()     two or more
-import { check, checkList } from './checker.js';
-import { toCsv } from './csv.js';
+import { check, checkList } from './checker.js?v=3';
+import { toCsv } from './csv.js?v=3';
 
 // The choices for rows on each page of the table. Used by: pager().
 // There is no limit on how many numbers can be entered. Only the rows on the current
@@ -107,12 +107,31 @@ function suggestion(r) {
 }
 
 // Runs only when the user clicks "Use this". Nothing is ever corrected without that click.
-// Replaces that one entry in the box, using the position saved by split(), then checks again.
+// Replaces every copy of that entry in the box, using the positions saved by split(), then
+// checks again. Works from the first copy to the last and joins the pieces.
 function applyFix(r) {
-  input.value = input.value.slice(0, r.start) + r.suggestion + input.value.slice(r.start + r.raw.length);
+  const pieces = [];
+  let at = 0;
+  for (const copy of r.copies) {
+    pieces.push(input.value.slice(at, copy.start), r.suggestion);
+    at = copy.start + copy.raw.length;
+  }
+  input.value = pieces.join('') + input.value.slice(at);
   run({ keepView: true });
   output.focus({ preventScroll: true });
   $('announce').textContent = `Changed to ${r.suggestion}.`;
+}
+
+// Says where else a repeated number was entered, such as "Also on lines 9 and 12".
+// Gives only the count when there are many, or when the repeats are on the same line.
+// Returns nothing for a number entered once. Used by: drawSingle() and row().
+function repeated(r) {
+  const [first, ...others] = r.copies.map((c) => c.line);
+  if (!others.length) return null;
+  const separate = new Set([first, ...others]).size === r.copies.length;
+  if (others.length > 3 || !separate) return `Entered ${r.copies.length.toLocaleString('en-IN')} times`;
+  const last = others.pop();
+  return others.length ? `Also on lines ${others.join(', ')} and ${last}` : `Also on line ${last}`;
 }
 
 // Writes the plain-English summary of a valid number. Used by: drawSingle().
@@ -124,12 +143,13 @@ function sentence(r) {
 }
 
 // VIEW 1: the result for one number, with its summary, problems, suggestion and breakdown.
-// Used by: draw(), when exactly one number was entered.
+// Used by: draw(), when there is one number, even if it was entered several times.
 function drawSingle(r) {
   const text = sentence(r);
   return [
     el('div', { class: 'single-head' }, el('h2', { class: 'id-title' }, short(r.id || r.raw)), badge(r)),
     text && el('p', { class: 'sentence' }, text),
+    r.copies.length > 1 && el('p', { class: 'dup' }, `${repeated(r)}, shown once.`),
     (r.problems.length || r.warnings.length) ? el('ul', { class: 'notes' },
       ...r.problems.map((p) => el('li', { class: 'bad' }, p)),
       ...r.warnings.map((w) => el('li', { class: 'caution' }, w))) : null,
@@ -157,7 +177,7 @@ function row(r) {
   const group = GROUPS.find((g) => g.key === r.status);
   const cells = [
     el('td', { class: 'line-no' }, String(r.line)),
-    el('td', { class: 'number' }, spaced(r), r.duplicateOf && el('span', { class: 'dup' }, `Same as line ${r.duplicateOf}`)),
+    el('td', { class: 'number' }, spaced(r), r.copies.length > 1 && el('span', { class: 'dup' }, repeated(r))),
     el('td', { class: 'result' }, el('i', { class: `s-${r.status}`, 'aria-hidden': 'true' }, group.symbol), group.name),
   ];
   if (r.status === 'invalid') {
@@ -255,13 +275,13 @@ function ranking(title, field, items) {
 
 // VIEW 2: the dashboard for a list, in order of importance:
 // the main finding and ring, then states and types, then the table with its filters.
-// Used by: draw(), when two or more numbers were entered.
+// Used by: draw(), when there are two or more different numbers. All counts ignore repeats.
 function drawList() {
   const counts = { valid: 0, warning: 0, invalid: 0 };
   for (const r of results) counts[r.status]++;
   const usable = results.filter((r) => r.status !== 'invalid');
   const companies = usable.filter((r) => r.kind === 'Company');
-  const repeats = results.filter((r) => r.duplicateOf).length;
+  const repeats = entered() - results.length;
   const rows = matching();
   page = Math.min(page, Math.max(1, Math.ceil(rows.length / pageSize))); // fewer rows after a fix or filter
   const first = (page - 1) * pageSize;
@@ -276,7 +296,7 @@ function drawList() {
       ring(counts),
       el('div', {},
         el('h2', {}, finding),
-        repeats > 0 && el('p', {}, `${many(repeats, 'duplicate')}, marked in the table.`),
+        repeats > 0 && el('p', {}, `${many(repeats, 'duplicate')} removed. Each number is counted and shown once.`),
         statusList(counts))),
     usable.length > 1 ? el('div', { class: 'rankings' },
       companies.length > 0 && ranking('Where companies are registered', 'state', companies),
@@ -333,6 +353,11 @@ function goTo(next, button) {
   refocus(button);
   output.querySelector('.table-head').scrollIntoView({ block: 'start' });
   $('announce').textContent = `Page ${page} of ${Math.ceil(matching().length / pageSize)}.`;
+}
+
+// How many numbers are in the box, counting repeats. Used by: drawList() and run().
+function entered() {
+  return results.reduce((sum, r) => sum + r.copies.length, 0);
 }
 
 // The results that match every active filter. Used by: drawList(), setFilter(), goTo() and download().
@@ -434,7 +459,7 @@ function run({ keepView = false } = {}) {
   }
   $('clear').hidden = !input.value;
   $('hint').textContent = '';
-  $('count').textContent = results.length ? `${many(results.length, 'number')} entered` : 'Nothing you paste leaves your browser.';
+  $('count').textContent = results.length ? `${many(entered(), 'number')} entered` : 'Nothing you paste leaves your browser.';
   if (results.length === 1) $('announce').textContent = `${STATUS[results[0].status]}.`;
   if (results.length > 1) $('announce').textContent = `${results.length} checked, ${results.filter((r) => r.status === 'invalid').length} not valid.`;
   draw();

@@ -38,20 +38,24 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const quote = (text) => `“${text.length > 24 ? text.slice(0, 24) + '…' : text}”`;
 
 // STEP 2: clean up one entry before checking it.
-// Removes spaces, hyphens, quotes, list numbers and labels such as "CIN:", then uses capitals.
+// In order: turns full-width letters into normal ones, removes invisible characters, treats every
+// kind of dash as a hyphen, removes quotes, brackets and bullets around the number, then a list
+// number such as "1.", then a label such as "CIN:", then all spaces and hyphens, then uses capitals.
+// Anything else, such as "/" or "_" inside a number, is kept and reported as a mistake.
 // It never swaps a letter or digit for another, because fixes must be the user's choice.
+// Only a to z become capitals, so a foreign letter is not quietly turned into an English one.
 // Used by: check(), so "l17110 mh 1973..." and "L17110MH1973..." are read the same way.
 export function tidy(raw) {
   return raw
     .normalize('NFKC')
-    .replace(/[\u200B-\u200F\u2060\uFEFF]/g, '')
+    .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')
     .replace(/[\u2010-\u2015\u2212]/g, '-')
     .trim()
-    .replace(/^["'(\[]+|["')\].]+$/g, '')
+    .replace(/^["'`“”‘’(\[{|•·*\s]+|(?<!["'`“”‘’)\]}|.\s])["'`“”‘’)\]}|.\s]+$/g, '')
     .replace(/^\d{1,5}[.)]\s+/, '')
     .replace(/^(?:CIN|LLPIN)(?:\s*(?:NO\.?|NUMBER))?\s*(?:[:#-]\s*|\s+)/i, '')
     .replace(/[\s-]+/g, '')
-    .toUpperCase();
+    .replace(/[a-z]/g, (c) => c.toUpperCase());
 }
 
 // True if the text is made only of digits 0 to 9. Used by: all the digit checks below.
@@ -300,14 +304,17 @@ export function split(text) {
 }
 
 // THE WAY IN: checks everything the user pasted.
-// Runs split(), then check() on each entry, and marks repeats of an earlier entry.
+// Runs split(), then check() on each entry. A number entered more than once becomes ONE result.
+// Repeats are compared after tidy(), so "aaa 1234" and "AAA-1234" are the same number.
+// Each result has copies: the line and position of every time it was entered, first one first.
+// applyFix() in app.js uses copies to correct them all, and csv.js lists their lines.
 // Used by: run() in app.js. Returns the list of results that the whole page is drawn from.
 export function checkList(text, options) {
-  const firstSeen = new Map();
-  return split(text).map((entry) => {
-    const result = { ...entry, ...check(entry.raw, options) };
-    if (firstSeen.has(result.id)) result.duplicateOf = firstSeen.get(result.id);
-    else firstSeen.set(result.id, entry.line);
-    return result;
-  });
+  const seen = new Map();
+  for (const entry of split(text)) {
+    const key = tidy(entry.raw) || entry.raw;
+    if (seen.has(key)) seen.get(key).copies.push(entry);
+    else seen.set(key, { ...entry, ...check(entry.raw, options), copies: [entry] });
+  }
+  return [...seen.values()];
 }

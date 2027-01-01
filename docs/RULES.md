@@ -5,6 +5,24 @@ full format. Rules marked **seen** are backed by a real company number; rules ma
 **guides only** appear in secondary guides, with no real number found.
 Company numbers below come mostly from third-party company-data sites, not the MCA portal.
 
+## Clean-up before checking
+
+Done by `split()` and `tidy()` in `js/checker.js`, in this order.
+
+| Step | What happens |
+|---|---|
+| Separate | New lines, commas, semicolons and tabs start a new entry. So do spaces between two complete numbers |
+| Normalise | Full-width characters become normal ones, and every kind of dash becomes a hyphen |
+| Remove invisible characters | Zero-width spaces, soft hyphens, text direction marks and the byte order mark |
+| Trim the ends | Spaces, quotes, brackets, bullets, `\|`, and full stops at the end |
+| Remove a list number | `12.` or `3)` followed by a space |
+| Remove a label | `CIN`, `CIN:`, `CIN No.`, `LLPIN Number` and similar |
+| Remove inside the number | Spaces and hyphens |
+| Capitals | `a` to `z` become `A` to `Z` |
+| Join repeats | Entries that are the same after clean-up become one result |
+
+Everything else is kept and reported as a mistake, including `/`, `_`, `#`, letters from other alphabets, and swaps such as `O` for `0`.
+
 ## CIN: 21 characters
 
 `L 17110 MH 1973 PLC 019786`

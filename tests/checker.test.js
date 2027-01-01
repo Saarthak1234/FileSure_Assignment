@@ -133,14 +133,44 @@ test('splits lists and keeps line numbers', () => {
   for (const f of found) assert.equal(text.slice(f.start, f.start + f.raw.length), f.raw);
 });
 
-test('marks duplicates written differently', () => {
-  const [a, b, c] = checkList('AAA-1234\naaa1234\nAAB-1234', at);
-  assert.deepEqual([a.duplicateOf, b.duplicateOf, c.duplicateOf], [undefined, 1, undefined]);
+test('shows a repeated number once, however it was written', () => {
+  const list = checkList('AAA-1234\naaa1234\nAAB-1234\n"AAA 1234"', at);
+  assert.deepEqual(list.map((r) => r.id), ['AAA-1234', 'AAB-1234']);
+  assert.deepEqual(list.map((r) => r.copies.map((c) => c.line)), [[1, 2, 4], [3]]);
+});
+
+test('joins repeated mistakes, but not different ones', () => {
+  const list = checkList('L1711OMH1973PLC019786\nL17110MH1973PLC019786\nl1711omh1973plc019786\nhello\nHELLO', at);
+  assert.deepEqual(list.map((r) => r.copies.length), [2, 1, 2]);
+});
+
+test('cleans up harmless characters around and inside a number', () => {
+  const same = [
+    '  L17110MH1973PLC019786  ', 'l17110mh1973plc019786', 'L17110 MH 1973 PLC 019786', 'L-17110-MH-1973-PLC-019786',
+    'L17110–MH—1973‑PLC−019786', '"L17110MH1973PLC019786"', '“L17110MH1973PLC019786”', "'L17110MH1973PLC019786'",
+    '(L17110MH1973PLC019786)', '[L17110MH1973PLC019786].', '• L17110MH1973PLC019786', '* L17110MH1973PLC019786',
+    '- L17110MH1973PLC019786', '12. L17110MH1973PLC019786', '3) L17110MH1973PLC019786', 'CIN: L17110MH1973PLC019786',
+    'CIN No. L17110MH1973PLC019786', '| L17110MH1973PLC019786 |', 'L17110\u00A0MH1973PLC019786', '\uFEFFL17110\u200BMH1973PLC019786',
+    '\u202DL17110MH1973PLC019786\u202C', 'L17110\u00ADMH1973PLC019786', 'Ｌ１７１１０ＭＨ１９７３ＰＬＣ０１９７８６',
+  ];
+  for (const text of same) assert.equal(check(text, at).id, 'L17110MH1973PLC019786', text);
+});
+
+test('reports other characters instead of removing or swapping them', () => {
+  for (const text of ['L17110/MH1973PLC019786', 'L17110_MH1973PLC019786', 'L17110MH1973PLC01978#', 'L17110МН1973PLC019786', 'L17110MH1973PLC01978O', 'AAA/1234', 'ıAA-1234']) {
+    assert.equal(check(text, at).status, 'invalid', text);
+  }
+});
+
+test('long runs of spaces or quotes do not slow the page', () => {
+  const started = Date.now();
+  for (const c of [' ', '"', '.', '-']) checkList(`A${c.repeat(100000)}B`, at);
+  assert.ok(Date.now() - started < 1000);
 });
 
 test('handles very long input quickly', () => {
   const started = Date.now();
-  assert.equal(checkList('L17110MH1973PLC019786\n'.repeat(20000), at).length, 20000);
+  assert.equal(checkList(Array.from({ length: 20000 }, (_, i) => `U72900KA2010PTC${String(i).padStart(6, '0')}`).join('\n'), at).length, 20000);
   assert.equal(see('9A'.repeat(200000)).status, 'invalid');
   assert.ok(Date.now() - started < 3000);
 });
@@ -149,4 +179,7 @@ test('CSV quotes text and disarms formulas', () => {
   const csv = toCsv(checkList('=HYPERLINK("x")\nAAA-1234', at));
   assert.match(csv, /"'=HYPERLINK\(""x""\)"/);
   assert.equal(csv.split('\r\n').length, 3);
+  const repeated = toCsv(checkList('AAA-1234\nAAB-1234\nAAA-1234', at)).split('\r\n');
+  assert.equal(repeated.length, 3);
+  assert.ok(repeated[1].startsWith('"1, 3",2,AAA-1234'));
 });
