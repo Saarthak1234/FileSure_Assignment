@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- DESIGN IMPROVEMENTS: before and after pictures of the CIN checker, on one page. Not part of the tool itself.
+     "Before" pictures are the screenshots sent during the project. Quotes are copied from ai-chats/chat.md. -->
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design improvements: CIN and LLPIN checker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+/* Same colours and font as the checker. */
+body { margin: 0; background: #fff; color: #4c5561; font: 17px/1.5 Geist, system-ui, sans-serif; }
+main { max-width: 1120px; margin: auto; padding: 48px 20px 64px; }
+h1, h2, h3, p, ul, figure { margin: 0; }
+h1, h2, h3 { color: #192839; font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: 40px; line-height: 1.1; }
+h1 + p { margin-top: 10px; }
+a { color: #8a459c; }
+/* One section for each improvement. */
+section { margin-top: 48px; padding-top: 32px; border-top: 1px solid #dfe2e8; }
+h2 { font-size: 28px; }
+blockquote { margin: 8px 0 20px; font-size: 18px; color: #6f347f; }
+/* Each picture, with its label above. */
+figure { margin-top: 20px; }
+figcaption { margin-bottom: 8px; font-weight: 600; }
+.before figcaption { color: #b3261e; }
+.after figcaption { color: #17693f; }
+img { display: block; max-width: 100%; height: auto; border: 1px solid #dfe2e8; border-radius: 12px; }
+.small { display: flex; flex-wrap: wrap; align-items: start; gap: 16px; }
+/* Problem and improvement, side by side when there is room. */
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px 48px; margin-top: 20px; }
+h3 { font-size: 18px; }
+ul { margin-top: 6px; padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Design improvements</h1>
+  <p>What looked wrong in the CIN checker, and what changed. <a href="../">Open the checker</a></p>
+
+  <!-- 1. The purple outline around the text box. -->
+  <section>
+    <h2>1. Input box</h2>
+    <blockquote>“The overflowing shadow.”</blockquote>
+    <figure class="before"><figcaption>Before</figcaption><img src="1-input-box-before.webp" width="1000" alt="A thick purple outline crosses the edges of the input box"></figure>
+    <figure class="after"><figcaption>After</figcaption><img src="1-input-box-after.png" width="1000" alt="One thin purple outline follows the edge of the input box"></figure>
+    <div class="notes">
+      <div><h3>Problem</h3><ul><li>A second outline spilled past the box and cut through the label.</li><li>The last line of text was sliced in half.</li></ul></div>
+      <div><h3>Improved</h3><ul><li>One outline that follows the box.</li><li>The box grows in whole lines, so text is never cut.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 2. The example buttons. -->
+  <section>
+    <h2>2. Example buttons</h2>
+    <blockquote>“The Try and buttons should be on top of the box, without try written, there should be a transition in these buttons changing from one option to another.”</blockquote>
+    <figure class="before"><figcaption>Before</figcaption><img src="2-example-buttons-before.png" width="428" alt="The word Try followed by three separate buttons"></figure>
+    <figure class="after"><figcaption>After</figcaption><img src="2-example-buttons-after.png" width="660" alt="One switcher with four options and a highlighted choice"></figure>
+    <div class="notes">
+      <div><h3>Problem</h3><ul><li>Loose buttons below the box, easy to miss.</li><li>Nothing showed which one was selected.</li></ul></div>
+      <div><h3>Improved</h3><ul><li>One switcher above the box, with a highlight that slides.</li><li>“My numbers” brings back the user's own list.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 3. The summary of a list. -->
+  <section>
+    <h2>3. List dashboard</h2>
+    <blockquote>“The section looks odd and the information is scattered”</blockquote>
+    <figure class="before"><figcaption>Before</figcaption><img src="3-dashboard-before.webp" width="1000" alt="Four equal boxes of numbers above two bar charts"></figure>
+    <figure class="after"><figcaption>After</figcaption><img src="3-dashboard-after.png" width="1000" alt="A ring chart with the total in the middle, a main heading, and ranked lists"></figure>
+    <div class="notes">
+      <div><h3>Problem</h3><ul><li>Four boxes of equal size, so nothing stood out.</li><li>Long gaps between names, bars and counts.</li></ul></div>
+      <div><h3>Improved</h3><ul><li>The main finding is the heading, beside a ring chart with the total in the centre.</li><li>States and types are ranked, with each bar under its name.</li><li>Every part can be clicked to filter the table.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 4. The rows per page menu. Two screenshots show the same problem. -->
+  <section>
+    <h2>4. Rows per page menu</h2>
+    <blockquote>“The problem is not with the size of the arrow, it is with the placement.”</blockquote>
+    <figure class="before"><figcaption>Before</figcaption><div class="small"><img src="4-dropdown-before.png" width="309" alt="The arrow touches the right edge of the menu"><img src="5-dropdown-close-up-before.png" width="114" alt="Close-up of the arrow at the edge"></div></figure>
+    <figure class="after"><figcaption>After</figcaption><img src="4-dropdown-after.png" width="480" alt="The arrow sits evenly inside the menu"></figure>
+    <div class="notes">
+      <div><h3>Problem</h3><ul><li>The arrow was pressed against the right edge.</li><li>A heavy double outline when selected.</li></ul></div>
+      <div><h3>Improved</h3><ul><li>Equal space on both sides, on every screen size.</li><li>The same soft outline as the input box.</li></ul></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

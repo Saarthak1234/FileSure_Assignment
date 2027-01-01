@@ -26,6 +26,7 @@ There is nothing to install or build. You need Node 20 or later for the tests an
 | `tests/` | Tests, including real company numbers |
 | `docs/RULES.md` | The rules, their sources and what is still unconfirmed |
 | `ai-chats/` | The full AI chats for this project |
+| `design-improvements/` | [Before and after pictures](https://saarthak1234.github.io/FileSure_Assignment/design-improvements/) of the design |
 
 Pasted text goes from `app.js` to `checkList()`, which splits it, checks each entry and joins duplicates into one result. `app.js` then draws the results. Pasted numbers never leave the browser.
 
