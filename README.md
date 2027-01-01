@@ -1,8 +1,10 @@
 # CIN and LLPIN checker
 
+**Live page:** https://saarthak1234.github.io/FileSure_Assignment/
+
 Paste Indian company numbers (CINs) and LLP numbers (LLPINs), one per line. The page shows whether each has a valid format, what it means and exactly what is wrong if it fails.
 
-One number gets a part-by-part breakdown. A list gets counts, filters, a table (cards on phones) and a CSV download.
+One number gets a part-by-part breakdown. A list gets counts, filters, a table with pages (cards on phones) and a CSV download. There is no limit on the number of entries; 200,000 were tested.
 
 ## Run it
 
@@ -23,6 +25,7 @@ There is nothing to install or build. You need Node 20 or later for the tests an
 | `js/app.js` | Reads the box and draws the results |
 | `tests/` | Tests, including real company numbers |
 | `docs/RULES.md` | The rules, their sources and what is still unconfirmed |
+| `ai-chats/` | The full AI chats for this project |
 
 Pasted text goes from `app.js` to `checkList()`, which splits it, checks each entry and marks duplicates. `app.js` then draws the results. Pasted numbers never leave the browser.
 

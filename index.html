@@ -9,13 +9,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css">
+<!-- Raise the ?v= number here and on app.js below after a change, so browsers fetch the new file instead of a saved copy. -->
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
+<!-- Top of the page: title, example switcher and input box. js/app.js listens to these controls. -->
 <header class="hero">
   <div class="wrap">
     <h1>Check a CIN or LLPIN</h1>
     <p class="lead">Paste one number or a whole list. See what each one means, and exactly what is wrong when one fails.</p>
+
+    <!-- Switcher: the user's own numbers or an example. select() in js/app.js moves the highlight. -->
+    <div id="tabs" class="tabs" role="group" aria-label="What to check">
+      <button type="button" data-tab="mine" aria-pressed="true">My numbers</button>
+      <button type="button" data-tab="one" aria-pressed="false">Company<span> example</span></button>
+      <button type="button" data-tab="llp" aria-pressed="false">LLP<span> example</span></button>
+      <button type="button" data-tab="list" aria-pressed="false">List<span> example</span></button>
+    </div>
 
     <form id="form" class="entry">
       <label for="input">CINs or LLPINs, one per line</label>
@@ -27,24 +37,22 @@
       </div>
     </form>
     <p id="hint" class="hint" role="alert"></p>
-    <p class="try">Try
-      <button type="button" data-example="one">a company</button>
-      <button type="button" data-example="llp">an LLP</button>
-      <button type="button" data-example="list">a list with mistakes</button>
-    </p>
   </div>
 </header>
 
+<!-- Results. js/app.js fills in #results each time draw() runs. #announce tells screen readers the outcome. -->
 <main class="wrap">
   <p id="announce" class="sr" aria-live="polite"></p>
   <section id="results" tabindex="-1" aria-label="Results"></section>
   <noscript><p>This page needs JavaScript to check your numbers.</p></noscript>
 </main>
 
+<!-- The reminder that a valid format does not prove a company exists. -->
 <footer class="wrap">
   <p>This checks the format only. It does not show that a company exists or is still active, and its details may have changed since the number was issued. To confirm, look it up on <a href="https://www.filesure.in">FileSure</a> or the <a href="https://www.mca.gov.in">MCA website</a>.</p>
   <p>Take-home project. Not an official FileSure page.</p>
 </footer>
-<script type="module" src="js/app.js"></script>
+<!-- Starts the page. app.js loads checker.js and csv.js, and checker.js loads codes.js. -->
+<script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>

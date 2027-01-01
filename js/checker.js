@@ -1,10 +1,26 @@
-// All checking rules. No page code here, so it can be tested on its own.
+// CHECKER: all the rules for reading a CIN or LLPIN. It knows nothing about the page,
+// so tests/checker.test.js can test it on its own.
+//
+// Flow for a pasted list:
+//   app.js run() -> checkList() -> split()      cut the text into separate numbers
+//                               -> check()      once for each number
+//                                  -> tidy()        remove spaces, hyphens and labels
+//                                  -> checkCin()    if it is about as long as a CIN
+//                                     -> readPart()     once for each of the six parts
+//                                  -> checkLlpin()  if it is about as long as an LLPIN
+// Results go back to app.js, which draws them, and to csv.js for the download.
 import { STATES, WRONG_STATES, TYPES } from './codes.js';
 
+// The earliest year we accept. Used by: readPart().
 const FIRST_YEAR = 1850; // India's first company registration law
+// Characters that are easily mistyped for each other, such as O and 0.
+// Used only to SUGGEST a fix. They never change what the user entered.
+// LETTER_FOR is used by toKnownCodes(), DIGIT_FOR by toDigits().
 const LETTER_FOR = { 0: ['O', 'D'], 1: ['I', 'L'], 2: ['Z'], 5: ['S'], 6: ['G'], 8: ['B'] };
 const DIGIT_FOR = { O: '0', Q: '0', D: '0', I: '1', L: '1', Z: '2', S: '5', G: '6', B: '8' };
 
+// The six parts of a CIN, in order, with the length of each.
+// Used by: splitCin() and splitUneven() to cut up a number, and readPart() for the wording.
 const PARTS = [
   { key: 'listing', label: 'Listing', name: 'listing letter', size: 1 },
   { key: 'industry', label: 'Industry code', name: 'industry code', size: 5, digits: true },
@@ -14,11 +30,17 @@ const PARTS = [
   { key: 'number', label: 'Registration no.', name: 'registration number', size: 6, digits: true },
 ];
 
+// The correct length of a CIN. Used by: checkCin().
 const CIN_LENGTH = 21;
+// Wording helpers for error messages.
+// plural(): "1 digit" or "2 digits". quote(): puts text in quotes and shortens it if long.
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const quote = (text) => `“${text.length > 24 ? text.slice(0, 24) + '…' : text}”`;
 
-/** Remove labels, spaces and case differences. Never changes a letter or digit. */
+// STEP 2: clean up one entry before checking it.
+// Removes spaces, hyphens, quotes, list numbers and labels such as "CIN:", then uses capitals.
+// It never swaps a letter or digit for another, because fixes must be the user's choice.
+// Used by: check(), so "l17110 mh 1973..." and "L17110MH1973..." are read the same way.
 export function tidy(raw) {
   return raw
     .normalize('NFKC')
@@ -32,10 +54,15 @@ export function tidy(raw) {
     .toUpperCase();
 }
 
+// True if the text is made only of digits 0 to 9. Used by: all the digit checks below.
 const onlyDigits = (text) => /^[0-9]+$/.test(text);
+// Swaps look-alike letters for digits, for example "12O4" to "1204".
+// Used by: readPart() and checkLlpin(), only to build a suggestion.
 const toDigits = (text) => [...text].map((c) => DIGIT_FOR[c] ?? c).join('');
 
-/** Every way to read look-alike digits as letters that gives a known code. */
+// Finds which real codes a mistyped code could be, for example "0R" to "OR".
+// known: the list of accepted codes, from STATES or TYPES.
+// Used by: readPart(), which suggests a fix only when exactly one code fits.
 function toKnownCodes(text, known) {
   let options = [''];
   for (const c of text) {
@@ -45,11 +72,15 @@ function toKnownCodes(text, known) {
   return options.filter((code) => known.includes(code));
 }
 
+// Writes the error for a part that should be all digits, naming the wrong characters.
+// Used by: readPart() for CINs and checkLlpin() for LLPINs.
 function digitProblem(text, label) {
   const wrong = [...new Set([...text].filter((c) => !onlyDigits(c)))];
   return `The ${label} ${quote(text)} must be all digits, but has ${wrong.map(quote).join(' and ')}.`;
 }
 
+// Cuts a 21-character CIN into its six parts by position.
+// Used by: checkCin(), which then sends each part to readPart().
 function splitCin(id) {
   let at = 0;
   return PARTS.map((part) => {
@@ -59,13 +90,18 @@ function splitCin(id) {
   });
 }
 
-/** For a CIN of the wrong length, find which part is short or long. */
+// Cuts up a CIN of the WRONG length by its pattern of letters and digits instead.
+// This lets us say which part is short, not only "1 character is missing".
+// Returns null if the pattern is unclear. Used by: checkCin().
 function splitUneven(id) {
   const match = id.match(/^([A-Z])([0-9]*)([A-Z]{2})([0-9]*)([A-Z]{3})([0-9]*)$/);
   return match && PARTS.map((part, i) => ({ ...part, text: match[i + 1] }));
 }
 
-/** Returns { meaning } or { problem }, plus { fix } when one correction is clear. */
+// Checks ONE part of a CIN, such as the state code. This is where most rules live.
+// Returns { meaning } if it is right, or { problem } if it is wrong.
+// Adds { fix } when there is one clear correction.
+// Uses: STATES, WRONG_STATES and TYPES from codes.js. Used by: checkCin(), once per part.
 function readPart({ key, name, text, digits }, thisYear) {
   if (digits && !onlyDigits(text)) return { problem: digitProblem(text, name), fix: toDigits(text) };
 
@@ -107,6 +143,12 @@ function readPart({ key, name, text, digits }, thisYear) {
   return { meaning: key === 'industry' ? 'Business activity' : 'Given by the registrar' };
 }
 
+// STEP 3a: checks a whole CIN and collects EVERY problem, not only the first.
+// 1. Wrong length: report it, and name the short or long part if we can.
+// 2. Right length: send each of the six parts to readPart().
+// 3. Any problem: suggest a corrected number, but only if that number passes every check.
+// 4. No problem: fill in listing, state, year and type, then add warnings for odd combinations.
+// Used by: check().
 function checkCin(id, thisYear) {
   const result = { kind: 'Company', id, problems: [], warnings: [], parts: [] };
 
@@ -162,6 +204,9 @@ function checkCin(id, thisYear) {
   return result;
 }
 
+// STEP 3b: checks an LLPIN, which is three letters and four digits.
+// It never sets a state, year or listing status, because an LLPIN does not contain them.
+// Used by: check().
 function checkLlpin(id) {
   const result = { kind: 'LLP', id, problems: [], warnings: [], parts: [] };
   if (id.length !== 7) {
@@ -189,6 +234,8 @@ function checkLlpin(id) {
   return result;
 }
 
+// Other Indian ID numbers that people may paste by mistake, with a helpful message for each.
+// Used by: check(), before it tries to read the entry as a CIN or LLPIN.
 const OTHER_NUMBERS = [
   [/^[A-Z]{5}[0-9]{4}[A-Z]$/, 'This looks like a PAN, not a CIN or LLPIN.'],
   [/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/, 'This looks like a GSTIN, not a CIN or LLPIN.'],
@@ -196,7 +243,12 @@ const OTHER_NUMBERS = [
   [/^[0-9]{8}$/, 'This looks like a DIN, the number for directors. It is not a CIN or LLPIN.'],
 ];
 
-/** Check one number. thisYear can be passed in so tests do not depend on the date. */
+// Checks ONE entry from start to finish. This is the main function of this file.
+// It tidies the text, decides whether it looks like another ID, a CIN, an LLPIN or none of
+// these, and sends it to the right checker. It then sets the final status:
+//   invalid = has a problem, warning = valid but something looks odd, valid = all good.
+// thisYear can be passed in so that tests do not depend on today's date.
+// Used by: checkList(), and by drawExample() in app.js for the "How to read a CIN" example.
 export function check(raw, { thisYear = new Date().getFullYear() } = {}) {
   const id = tidy(raw);
   const other = OTHER_NUMBERS.find(([pattern]) => pattern.test(id));
@@ -220,9 +272,13 @@ export function check(raw, { thisYear = new Date().getFullYear() } = {}) {
   return result;
 }
 
+// The shape of a complete CIN or LLPIN. Used by: split(), to spot several on one line.
 const COMPLETE = /^(?:[A-Z0-9]{21}|[A-Z]{3}-?[0-9]{4})$/i;
 
-/** Split pasted text into numbers, remembering where each one sits in the text. */
+// STEP 1: cuts pasted text into separate entries at new lines, commas, semicolons and tabs.
+// Remembers each entry's line number, shown in the results, and its position in the text,
+// which applyFix() in app.js needs to replace the right entry.
+// Used by: checkList().
 export function split(text) {
   const found = [];
   let line = 1;
@@ -243,7 +299,9 @@ export function split(text) {
   return found;
 }
 
-/** Check everything in a pasted list, marking repeats of an earlier entry. */
+// THE WAY IN: checks everything the user pasted.
+// Runs split(), then check() on each entry, and marks repeats of an earlier entry.
+// Used by: run() in app.js. Returns the list of results that the whole page is drawn from.
 export function checkList(text, options) {
   const firstSeen = new Map();
   return split(text).map((entry) => {

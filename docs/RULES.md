@@ -27,7 +27,7 @@ No check digit was described in any source, so a mistyped digit can still look v
 | Odisha | `OR`, `OD` | seen: [U15312OR2005PTC008024](https://www.credhive.in/ind/corporate/U15312OR2005PTC008024/LAXMINARAYAN%20AGRO%20FOODS%20PRIVATE%20LIMITED/overview), [U22209OD2023PTC042377](https://www.tofler.in/paprican-india-private-limited/company/U22209OD2023PTC042377) |
 | Uttarakhand | `UR`, `UT` | seen: [U74999UR2015PTC001645](https://www.indiafilings.com/business/company-details/uttarakhand.-premier-league-private-limited-cin-U74999UR2015PTC001645), [U26515UT2023PTC015618](https://www.registerkaro.in/company/sagarmaatha-aerospace-private-limited-U26515UT2023PTC015618) |
 | Telangana | `TG`, `TS` | seen: [L85195TG1984PLC004393](https://www.zaubacorp.com/NEULAND-LABORATORIES-LTD-L85195TG1984PLC004393), [U62090TS2024PTC181234](https://www.falconebiz.com/company/TKS-ENTERPRISE-PRIVATE-LIMITED-U62090TS2024PTC181234) |
-| Chhattisgarh | `CT` | seen: [U72200CT2020PTC010423](https://www.thecompanycheck.com/company/os-ventures-private-limited/U72200CT2020PTC010423). `CG` is in one guide only; no real number found |
+| Chhattisgarh | `CT` | seen: [U72200CT2020PTC010423](https://www.thecompanycheck.com/company/os-ventures-private-limited/U72200CT2020PTC010423). Also [U40108CT2003SGC015822](https://www.zaubacorp.com/company/CHHATTISGARH-STATE-POWER-DISTRIBUTION-COMPANY-LIMITED/U40108CT2003SGC015822) and [U27104CT2025PTC017395](https://www.indiafilings.com/search/ccpl-industries-private-limited-cin-U27104CT2025PTC017395). `CG` is in one guide only; no real number found |
 | Ladakh | `LH` | seen: [U15490LH2022PTC011306](https://www.falconebiz.com/company/LADAKH-BITES-PRIVATE-LIMITED-U15490LH2022PTC011306). `LA` not found |
 | Dadra and Nagar Haveli | `DN` | seen: [U40101DN2022PLC005707](https://www.zaubacorp.com/company/DADRA-AND-NAGAR-HAVELI-AND-DAMAN-AND-DIU-POWER-DISTRIBUTION-CORPORATION-LIMITED/U40101DN2022PLC005707) |
 | Daman and Diu | `DD` | seen: [U64200DD2021OPC009907](https://www.filesure.in/company/daman-i-net-opc-private-limited/U64200DD2021OPC009907) |
@@ -83,6 +83,14 @@ Seen in lists attributed to MCA: [ACA-1656](https://www.scribd.com/document/6942
 [ACL-1879](https://www.taxcaller.com/new-llps/2024-12/).
 
 An LLPIN does not contain a state, a year or a listing status.
+
+## Compared with a published guide
+
+We compared our codes with the [CS Pratik K Shah guide](https://learn.cspratik.com/docs/other-resources/state-codes-cin-format/)
+on 1 January 2027. The format, the LLPIN rules and all 12 company type codes match.
+
+- **Conflict:** it lists `CG` for Chhattisgarh. We use `CT`, which real numbers from 2003, 2020 and 2025 all use.
+- **Missing from the guide:** `LH`, `OD`, `TS`, `UR`, `PN`, `TZ`, `DC`, `MR`, `ME`, `UW` and `WR`. We accept them because real numbers use them.
 
 ## Still unconfirmed
 

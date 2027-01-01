@@ -1,9 +1,13 @@
+// TESTS: run with "npm test". They check checker.js, codes.js and csv.js without the page.
+// Run them after every rule change, to see at once if something that worked has broken.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { check, checkList, split } from '../js/checker.js';
 import { STATES, TYPES } from '../js/codes.js';
 import { toCsv } from '../js/csv.js';
 
+// Fixes the year at 2026 so results do not change over time.
+// see(): a short way to check one number. Used by most tests below.
 const at = { thisYear: 2026 };
 const see = (raw) => check(raw, at);
 
@@ -27,6 +31,7 @@ const REAL = {
   U40100DN2012GOI000405: 'Dadra and Nagar Haveli', U45203OR1962SGC000438: 'Odisha',
   U72900KA2021FTC148020: 'Karnataka', U91990WB1914GAP002567: 'West Bengal',
   U80300MH1986GAT039148: 'Maharashtra', U18204WB2013ULT196730: 'West Bengal',
+  U40108CT2003SGC015822: 'Chhattisgarh', U27104CT2025PTC017395: 'Chhattisgarh',
 };
 for (const [cin, state] of Object.entries(REAL)) {
   test(`accepts real CIN ${cin}`, () => {

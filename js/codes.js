@@ -1,8 +1,15 @@
-// Lookup tables only. Evidence for each code is in docs/RULES.md.
+// CODES: lookup tables only, no logic.
+// Used by: checker.js, which looks up the state and company type parts of a CIN here.
+// To support a new code, add one line here. The evidence for each code is in docs/RULES.md.
 
+// Two small helpers that build the entries in STATES.
+// state(): the code stands for a whole state.
+// office(): the code stands for one registrar office, so we keep its city as well.
 const state = (name) => ({ state: name });
 const office = (name, city) => ({ state: name, office: city });
 
+// Every accepted state code (characters 7 and 8 of a CIN).
+// Used by: readPart() to check the code, and checkCin() to fill in the state and office.
 export const STATES = {
   AN: state('Andaman and Nicobar Islands'),
   AP: state('Andhra Pradesh'),
@@ -55,13 +62,17 @@ export const STATES = {
   WR: office('West Bengal', 'Kolkata II'),
 };
 
-// Codes used for these places elsewhere (GST, ISO) but not found in any real CIN.
+// Codes people may expect from GST or ISO lists, but not found in any real CIN.
+// Used by: readPart(), to explain the mistake and suggest the right code.
 export const WRONG_STATES = {
   CG: 'CT',
   LA: 'LH',
 };
 
+// Every accepted company type (characters 13 to 15 of a CIN).
 // closed: a private-type company, which cannot be listed on a stock exchange.
+// note: extra text shown as a warning, because sources disagree on the meaning.
+// Used by: readPart() to check the code, and checkCin() for the type name and warnings.
 export const TYPES = {
   PTC: { name: 'Private limited', closed: true },
   PLC: { name: 'Public limited' },
