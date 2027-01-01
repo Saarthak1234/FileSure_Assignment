@@ -11,6 +11,7 @@ const office = (name, city) => ({ state: name, office: city });
 // Every accepted state code (characters 7 and 8 of a CIN).
 // Used by: readPart() to check the code, and checkCin() to fill in the state and office.
 export const STATES = {
+  // Whole states and union territories, from A to Z by code.
   AN: state('Andaman and Nicobar Islands'),
   AP: state('Andhra Pradesh'),
   AR: state('Arunachal Pradesh'),
@@ -65,7 +66,9 @@ export const STATES = {
 // Codes people may expect from GST or ISO lists, but not found in any real CIN.
 // Used by: readPart(), to explain the mistake and suggest the right code.
 export const WRONG_STATES = {
+  // Chhattisgarh: CG is used elsewhere, but CINs use CT.
   CG: 'CT',
+  // Ladakh: LA is used elsewhere, but CINs use LH.
   LA: 'LH',
 };
 
@@ -74,17 +77,21 @@ export const WRONG_STATES = {
 // note: extra text shown as a warning, because sources disagree on the meaning.
 // Used by: readPart() to check the code, and checkCin() for the type name and warnings.
 export const TYPES = {
+  // The most common types.
   PTC: { name: 'Private limited', closed: true },
   PLC: { name: 'Public limited' },
   OPC: { name: 'One-person company', closed: true },
+  // Not-for-profit and government companies.
   NPL: { name: 'Not-for-profit (Section 8)' },
   GOI: { name: 'Central government company' },
   SGC: { name: 'State government company' },
+  // Companies with foreign owners. FLC has a note because its meaning is not confirmed.
   FTC: { name: 'Private, foreign-owned subsidiary', closed: true },
   FLC: {
     name: 'Public (FLC)',
     note: 'Guides disagree on FLC: some say a public subsidiary of a foreign company, others a financial lease company.',
   },
+  // Companies limited by guarantee, then companies with unlimited liability.
   GAP: { name: 'Public, limited by guarantee' },
   GAT: { name: 'Private, limited by guarantee', closed: true },
   ULL: { name: 'Public, unlimited liability' },

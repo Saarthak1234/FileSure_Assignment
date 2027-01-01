@@ -1,22 +1,44 @@
 <!DOCTYPE html>
 <html lang="en-IN">
 <head>
+<!-- Basics: character set, phone-friendly width, and the title and description for search results. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CIN and LLPIN checker</title>
 <meta name="description" content="Paste Indian company and LLP numbers to see if each one is valid, what it means and what is wrong.">
+<!-- The small tick icon in the browser tab, drawn here so no image file is needed. -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%238a459c'/><path d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<!-- The Geist fonts, from Google Fonts. Pasted numbers are never sent there. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
 <!-- Raise the ?v= number here, on app.js below and in the imports at the top of app.js after a change, so browsers fetch the new file instead of a saved copy. -->
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <!-- Top of the page: title, example switcher and input box. js/app.js listens to these controls. -->
 <header class="hero">
   <div class="wrap">
-    <h1>Check a CIN or LLPIN</h1>
+    <!-- Title, with a "?" that opens a short summary of the page. showHelp() in js/app.js opens and closes it. -->
+    <div class="title">
+      <h1>Check a CIN or LLPIN</h1>
+      <div id="help" class="help">
+        <button type="button" id="help-button" aria-label="What this page does" aria-expanded="false" aria-controls="help-text">?</button>
+        <div id="help-text" class="help-text" hidden>
+          <div>
+            <h2>What this page does</h2>
+            <ul>
+              <li><strong>Reads</strong> each number: listing, state, year and company type.</li>
+              <li><strong>Finds mistakes</strong> and marks the exact part that is wrong.</li>
+              <li><strong>Suggests a fix</strong> when the answer is clear. You decide whether to use it.</li>
+              <li><strong>Tidies up</strong> spaces, dashes and duplicates for you.</li>
+              <li><strong>Groups a list</strong> by result, state or type. Click one to filter, then download it.</li>
+            </ul>
+            <p>It checks the format, not whether the company exists.</p>
+          </div>
+        </div>
+      </div>
+    </div>
     <p class="lead">Paste one number or a whole list. See what each one means, and exactly what is wrong when one fails.</p>
 
     <!-- Switcher: the user's own numbers or an example. select() in js/app.js moves the highlight. -->
@@ -27,15 +49,18 @@
       <button type="button" data-tab="list" aria-pressed="false">List<span> example</span></button>
     </div>
 
+    <!-- The input card. Check or Ctrl+Enter submits it, and run() in js/app.js reads the text. -->
     <form id="form" class="entry">
       <label for="input">CINs or LLPINs, one per line</label>
       <textarea id="input" rows="4" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
+      <!-- The count of numbers entered, then the buttons. Clear appears once there is text. -->
       <div class="entry-bar">
         <p id="count">Nothing you paste leaves your browser.</p>
         <button type="button" id="clear" class="quiet" hidden>Clear</button>
         <button type="submit" class="main">Check</button>
       </div>
     </form>
+    <!-- Empty until someone presses Check with nothing entered. -->
     <p id="hint" class="hint" role="alert"></p>
   </div>
 </header>
@@ -44,6 +69,7 @@
 <main class="wrap">
   <p id="announce" class="sr" aria-live="polite"></p>
   <section id="results" tabindex="-1" aria-label="Results"></section>
+  <!-- Shown only if JavaScript is switched off. -->
   <noscript><p>This page needs JavaScript to check your numbers.</p></noscript>
 </main>
 
@@ -53,6 +79,6 @@
   <p>Take-home project. Not an official FileSure page.</p>
 </footer>
 <!-- Starts the page. app.js loads checker.js and csv.js, and checker.js loads codes.js. -->
-<script type="module" src="js/app.js?v=3"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

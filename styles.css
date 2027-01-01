@@ -1,4 +1,7 @@
+/* STYLES: how the page looks.  */
+/* Order: shared settings, input box, single result, list dashboard, table, page controls, footer, smaller screens. */
 :root {
+  /* Colours and fonts used everywhere. Change one here and it changes across the page. */
   color-scheme: light;
   --ink: #192839;
   --text: #4c5561;
@@ -6,18 +9,22 @@
   --soft: #f7f3f9;
   --purple: #8a459c;
   --purple-dark: #6f347f;
+  /* Text and background colours for valid, check details and not valid. */
   --good: #17693f;
   --good-bg: #e5f5ec;
   --warn: #855000;
   --warn-bg: #fff1d6;
   --bad: #b3261e;
   --bad-bg: #fdeceb;
+  /* Stronger versions of the same three, for the ring chart and symbols. */
   --ring-invalid: #bf2f28;
   --ring-warning: #cc8a0a;
   --ring-valid: #169b7f;
+  /* Normal text, and a fixed-width font for numbers so characters line up. */
   --sans: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
 }
+/* Basics for the whole page: text, width, headings, links and buttons. */
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: #fff; color: var(--text); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 .wrap { max-width: 1120px; margin-inline: auto; padding-inline: 20px; }
@@ -25,21 +32,42 @@ h1, h2, h3, p { margin: 0; }
 h1, h2, h3, strong { color: var(--ink); font-weight: 600; }
 a { color: var(--purple); }
 button { font: inherit; cursor: pointer; }
+/* The outline that shows keyboard users where they are. */
 :focus-visible { outline: 3px solid #cf9bdb; outline-offset: 2px; }
+/* Text for screen readers only. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [hidden] { display: none !important; }
 
 /* Input */
 .hero { background: linear-gradient(160deg, #fff 10%, #f3e8f7 75%, #fbeee3); border-bottom: 1px solid var(--line); padding-block: clamp(32px, 6vw, 64px) 28px; }
+/* The title grows with the screen, between 32 and 44 pixels. */
 h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
 .lead { margin-top: 12px; font-size: 18px; max-width: 58ch; }
+/* The "?" beside the title, and the summary it opens. */
+.title { display: flex; align-items: center; gap: 14px; }
+.help { position: relative; flex: none; }
+.help button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--purple); border-radius: 50%; background: #fff; color: var(--purple); font-size: 17px; font-weight: 600; }
+.help button:hover, .help [aria-expanded=true] { background: var(--purple); color: #fff; }
+/* A larger invisible area around the small circle, so it is easy to tap. */
+.help button { position: relative; }
+.help button::after { content: ""; position: absolute; inset: -7px; }
+/* The card sits centred under the button. The space above it is part of it, so it stays open
+   while the mouse moves down to it. */
+.help-text { position: absolute; z-index: 5; top: 100%; left: 50%; width: 460px; padding-top: 10px; transform: translateX(-50%); }
+.help-text > div { padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 12px 32px #19283929; font-size: 15px; animation: fade .18s ease-out; }
+.help-text h2 { font-size: 17px; }
+.help-text ul { display: grid; gap: 7px; margin: 10px 0 12px; padding: 0; list-style: none; }
+.help-text p { padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
 /* Switcher above the box. --tab is the selected position (0 to 3), set by select() in app.js. */
 .tabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); max-width: 620px; margin-top: 28px; padding: 4px; border-radius: 12px; background: #e9dcee; }
+/* The white highlight that slides behind the selected button. */
 .tabs::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 4); border-radius: 9px; background: #fff; box-shadow: 0 1px 4px #19283926; transform: translateX(calc(var(--tab, 0) * 100%)); transition: transform .32s cubic-bezier(.3, .9, .3, 1); }
+/* The four buttons on top of the highlight. */
 .tabs button { position: relative; min-height: 44px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: var(--text); font-size: 15px; font-weight: 500; white-space: nowrap; transition: color .2s; }
 .tabs button:hover { color: var(--ink); }
 .tabs [aria-pressed=true] { color: var(--purple-dark); }
 
+/* The white card around the text box. It glows when the box is in use. */
 .entry { margin-top: 12px; background: #fff; border: 1px solid #c9cdd6; border-radius: 14px; box-shadow: 0 8px 24px #6f347f14; }
 .entry:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3px #a860b933; }
 .entry label { display: block; padding: 16px 20px 0; font-weight: 500; font-size: 14px; }
@@ -47,33 +75,40 @@ h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; letter-spacing: -.02em
 textarea { --row: 28px; display: block; width: calc(100% - 40px); height: calc(var(--row) * var(--rows, 4)); margin: 8px 20px 16px; padding: 0; border: 0; border-radius: 0; background: none; resize: none; color: var(--ink); font: 500 17px/var(--row) var(--mono); letter-spacing: .02em; }
 /* The box around it already shows focus, so the general outline is not needed here. */
 textarea:focus-visible { outline: 0; }
+/* The short fade when switching between examples. */
 .fade { animation: fade .28s ease-out; }
 @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
 textarea::placeholder { color: #747c88; font-weight: 400; opacity: 1; }
+/* The bar under the text: count on the left, Clear and Check on the right. */
 .entry-bar { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 20px; border-top: 1px solid var(--line); }
 .entry-bar p { flex: 1; font-size: 14px; }
+/* The two button styles: filled for the main action, plain for the rest. */
 .main, .quiet { min-height: 44px; padding-inline: 22px; border-radius: 8px; border: 0; font-weight: 600; }
 .main { background: var(--purple); color: #fff; }
 .main:hover { background: var(--purple-dark); }
 .quiet { background: none; color: var(--purple); padding-inline: 14px; }
 .quiet:hover { background: var(--soft); }
+/* The red message shown when the box is empty. */
 .hint { color: var(--bad); font-weight: 500; }
 .hint:not(:empty) { margin-top: 10px; }
 
 /* Results */
 main { padding-block: 36px 48px; }
 h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.01em; }
+/* The coloured label for a single result. */
 .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .valid { color: var(--good); background: var(--good-bg); }
 .warning { color: var(--warn); background: var(--warn-bg); }
 .invalid { color: var(--bad); background: var(--bad-bg); }
 
+/* Single result: number and badge, summary, then problems and warnings. */
 .single-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .sentence { margin-top: 8px; font-size: 18px; max-width: 65ch; }
 .notes { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; max-width: 75ch; overflow-wrap: anywhere; }
 .notes .bad { color: var(--bad); }
 .notes .caution { color: var(--warn); }
 
+/* The part-by-part breakdown of one number. Wrong parts are red. */
 .parts { display: flex; margin: 24px 0 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .parts li { flex: 1 1 auto; padding: 20px 16px; border-left: 1px solid var(--line); }
 .parts li:first-child { border-left: 0; }
@@ -83,6 +118,7 @@ h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.01em; }
 .parts .wrong { background: var(--bad-bg); }
 .parts .wrong code, .parts .wrong strong { color: var(--bad); }
 
+/* The "Did you mean" line: suggestion, highlighted change and button. */
 .fix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
 .fix code { color: var(--ink); font: 500 15px var(--mono); overflow-wrap: anywhere; }
 .fix mark { background: #ead3f0; color: inherit; border-radius: 3px; }
@@ -94,10 +130,12 @@ h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.01em; }
 .overview { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 56px; align-items: center; }
 .overview h2 { font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -.02em; line-height: 1.15; }
 .overview h2 + p { margin-top: 6px; }
+/* The ring chart, with the total placed over its centre. */
 .ring { position: relative; }
 .ring svg { display: block; width: 100%; transform: rotate(-90deg); }
 .ring p { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; font-size: 15px; pointer-events: none; }
 .ring b { color: var(--ink); font-size: 52px; line-height: 1; font-weight: 600; letter-spacing: -.03em; }
+/* The coloured slices. When one is selected, the others fade. */
 .slice { fill: none; stroke-width: 24; cursor: pointer; transition: opacity .2s, stroke-width .2s; }
 .slice:hover { stroke-width: 29; }
 .faded { opacity: .22; }
@@ -105,11 +143,13 @@ h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.01em; }
 .slice.s-warning { stroke: var(--ring-warning); }
 .slice.s-valid { stroke: var(--ring-valid); }
 
+/* The list beside the ring: symbol, name, count and share. */
 .groups { margin: 16px -12px 0; }
 .groups button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 3.2em; gap: 14px; align-items: center; width: 100%; padding: 11px 12px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; }
 .groups button + button { margin-top: 2px; }
 .groups button:not(:disabled):hover { background: var(--soft); }
 .groups button:disabled { cursor: default; opacity: .55; }
+/* The round symbols, used here and in the table. */
 .groups i, .result i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; font: 600 16px/1 var(--sans); }
 i.s-invalid { background: var(--ring-invalid); }
 i.s-warning { background: var(--ring-warning); }
@@ -120,10 +160,12 @@ i.s-valid { background: var(--ring-valid); }
 .share { text-align: right; }
 .groups [aria-pressed=true], .groups [aria-pressed=true]:hover { background: #f0e4f4; }
 
+/* States and types: side by side if there is room, otherwise one above the other. */
 .rankings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 32px 56px; margin-top: 44px; }
 .ranking h3, .table-head h3 { font-size: 18px; }
 .ranking h3 { margin-bottom: 6px; }
 .ranking button:not(.quiet) { position: relative; display: flex; justify-content: space-between; gap: 12px; width: calc(100% + 24px); margin-inline: -12px; padding: 8px 12px 18px; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 15px; text-align: left; }
+/* The bar under each name: a pale track, then a purple bar as long as --size. */
 .ranking button::before, .ranking button::after { position: absolute; left: 12px; bottom: 9px; height: 6px; border-radius: 3px; }
 .ranking button:not(.quiet)::before { content: ""; right: 12px; background: #f0e8f3; }
 .ranking button:not(.quiet)::after { content: ""; width: calc((100% - 24px) * var(--size)); min-width: 6px; background: #a860b9; }
@@ -133,6 +175,7 @@ i.s-valid { background: var(--ring-valid); }
 .ranking b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ranking .quiet { margin-left: -12px; font-size: 15px; padding-inline: 12px; }
 
+/* Above the table: heading, active filters and the download button. */
 .table-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 44px; }
 .chip { min-height: 36px; padding-inline: 12px; border: 0; border-radius: 18px; background: #f0e4f4; color: var(--purple-dark); font-size: 14px; font-weight: 500; }
 .chip:hover { background: #dfc8e7; }
@@ -142,15 +185,19 @@ i.s-valid { background: var(--ring-valid); }
 /* Results table. Each entry is its own tbody, so its warning line stays with it.
    Rows with problems are tinted and valid rows are plain, so the eye goes to what needs work. */
 table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 15px; }
+/* Headings stay at the top while the list scrolls. */
 th { position: sticky; top: 0; z-index: 1; padding: 10px; background: #fff; text-align: left; font-weight: 500; font-size: 14px; box-shadow: inset 0 -1px #c9cdd6; }
 tbody { border-bottom: 1px solid var(--line); }
 td { padding: 12px 10px; vertical-align: top; }
 tbody:hover { background: #faf8fb; }
+/* Light red and light yellow rows for results that need attention. */
 .row-invalid, .row-invalid:hover { background: #fdf3f2; }
 .row-warning, .row-warning:hover { background: #fff9ec; }
+/* The first three columns: line, number and result, kept as narrow as they can be. */
 .line-no { width: 1%; text-align: right; font-size: 14px; line-height: 23px; font-variant-numeric: tabular-nums; }
 .number { width: 1%; white-space: nowrap; }
 .id { color: var(--ink); font: 500 15px/1.5 var(--mono); }
+/* Small gaps between the parts of a number. Wrong parts are red and underlined. */
 .id span + span { margin-left: 5px; }
 .id .wrong { color: var(--bad); font-weight: 600; text-decoration: underline 2px; text-underline-offset: 4px; }
 .dup { display: block; font-size: 14px; }
@@ -158,11 +205,13 @@ tbody:hover { background: #faf8fb; }
 .result i { display: inline-grid; width: 18px; height: 18px; margin-right: 8px; font-size: 12px; vertical-align: text-bottom; }
 .row-invalid .result { color: var(--bad); font-weight: 600; }
 .row-warning .result { color: var(--warn); font-weight: 600; }
+/* The facts. The company type is darkest, as it matters most. */
 .fact { font-variant-numeric: tabular-nums; }
 .main-fact, .reason, .note td { color: var(--ink); }
 .main-fact { font-weight: 500; }
 .none { font-size: 14px; }
 .note td { padding-top: 0; }
+/* Small adjustments for the single result and the results area. */
 .id-title { font-family: var(--mono); overflow-wrap: anywhere; }
 .parts + .sentence { margin-top: 20px; }
 #results:focus { outline: 0; }
@@ -178,18 +227,23 @@ tbody:hover { background: #faf8fb; }
 }
 .pager select:hover { border-color: var(--purple); }
 .pager select:focus-visible { outline: 0; border-color: var(--purple); box-shadow: 0 0 0 3px #a860b933; }
+/* Previous, page numbers and Next. The current page is filled in. */
 .pager nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .pager button { min-width: 40px; min-height: 40px; padding-inline: 10px; border: 0; border-radius: 8px; background: none; color: var(--purple); font-weight: 500; }
 .pager button:not(:disabled):hover { background: var(--soft); }
 .pager button:disabled { color: #747c88; cursor: default; }
 .pager [aria-current=page], .pager [aria-current=page]:hover { background: var(--purple); color: #fff; }
+/* "Page 1 of 2" is for phones only. Larger screens show page numbers. */
 .page-of { display: none; }
+/* Shown when no result matches the filters. */
 .empty { padding: 32px 0; }
 
+/* Footer */
 footer { padding-block: 24px 40px; font-size: 14px; }
 footer p { max-width: 85ch; }
 footer p + p { margin-top: 8px; }
 
+/* TABLETS AND PHONES: the breakdown stacks, and the table becomes cards. */
 @media (max-width: 900px) {
   .parts { display: block; }
   .parts li { display: grid; grid-template-columns: 7.2em 1fr; column-gap: 14px; padding: 12px 14px; border-left: 0; border-top: 1px solid var(--line); }
@@ -206,17 +260,27 @@ footer p + p { margin-top: 8px; }
   .row-warning { border-color: #f0dcae; }
   tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; }
   td { width: auto; padding: 0; }
+  /* Card order: result and line on top, then the number, then everything else. */
   .result { order: -3; flex: 1; }
   .line-no, .number, .result { width: auto; }
   .line-no { order: -2; }
   .line-no::before { content: "Line "; }
   .number, .reason, .none { flex: 0 0 100%; }
   .number { order: -1; white-space: normal; }
+  /* A dot between facts, such as "Company · Private limited". */
   .fact:has(+ .fact)::after { content: "·"; margin-inline: 7px; color: var(--text); font-weight: 400; }
   .note { margin-top: 6px; }
   .note td:empty { display: none; }
 }
+/* PHONES: larger touch targets, and one column instead of two. */
 @media (max-width: 600px) {
+  /* The help card uses the full width instead of sitting under the button. */
+  .title { position: relative; gap: 10px; }
+  /* Slightly smaller, so the title and the "?" fit on one line. */
+  h1 { font-size: 28px; }
+  .help { position: static; }
+  .help-text { left: 0; width: 100%; transform: none; }
+
   .pager { justify-content: space-between; }
   .pager nav { flex: 0 0 100%; justify-content: space-between; }
   .pager nav button { min-height: 44px; padding-inline: 16px; border: 1px solid var(--line); }
@@ -224,6 +288,7 @@ footer p + p { margin-top: 8px; }
   .page-of { display: inline; }
   .pager select { min-height: 44px; font-size: 16px; }
 
+  /* The ring moves above the result groups. */
   .overview { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .ring { width: 200px; margin-inline: auto; }
   .groups button { gap: 12px; }
@@ -231,11 +296,14 @@ footer p + p { margin-top: 8px; }
   .tabs button { font-size: 14px; padding-inline: 2px; }
   /* Keep "example" for screen readers when there is no room to show it. */
   .tabs span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Below 16 pixels, iPhones zoom in when the box is tapped. */
   textarea { font-size: 16px; }
 }
+/* For people who ask their device for less movement. */
 @media (prefers-reduced-motion: reduce) {
   *, ::before { animation: none !important; transition: none !important; }
 }
+/* SMALL PHONES: smaller switcher text, and the buttons go under the count. */
 @media (max-width: 420px) {
   .tabs button { font-size: 13px; line-height: 1.2; padding-inline: 0; white-space: normal; }
   .entry-bar { flex-wrap: wrap; }

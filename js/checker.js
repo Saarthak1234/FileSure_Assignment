@@ -47,14 +47,22 @@ const quote = (text) => `“${text.length > 24 ? text.slice(0, 24) + '…' : tex
 // Used by: check(), so "l17110 mh 1973..." and "L17110MH1973..." are read the same way.
 export function tidy(raw) {
   return raw
+    // Full-width and styled characters become normal ones.
     .normalize('NFKC')
+    // Remove characters nobody can see, such as zero-width spaces.
     .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')
+    // Every kind of dash becomes a plain hyphen.
     .replace(/[\u2010-\u2015\u2212]/g, '-')
+    // Remove spaces, quotes, brackets and bullets around the number.
     .trim()
     .replace(/^["'`“”‘’(\[{|•·*\s]+|(?<!["'`“”‘’)\]}|.\s])["'`“”‘’)\]}|.\s]+$/g, '')
+    // Remove a list number, such as "12." or "3)".
     .replace(/^\d{1,5}[.)]\s+/, '')
+    // Remove a label, such as "CIN:" or "LLPIN No.".
     .replace(/^(?:CIN|LLPIN)(?:\s*(?:NO\.?|NUMBER))?\s*(?:[:#-]\s*|\s+)/i, '')
+    // Remove spaces and hyphens inside the number.
     .replace(/[\s-]+/g, '')
+    // Small letters become capitals.
     .replace(/[a-z]/g, (c) => c.toUpperCase());
 }
 
@@ -68,17 +76,21 @@ const toDigits = (text) => [...text].map((c) => DIGIT_FOR[c] ?? c).join('');
 // known: the list of accepted codes, from STATES or TYPES.
 // Used by: readPart(), which suggests a fix only when exactly one code fits.
 function toKnownCodes(text, known) {
+  // Start with one empty guess and grow it one character at a time.
+  // A character with two look-alikes, such as 0 for O or D, doubles the guesses.
   let options = [''];
   for (const c of text) {
     const choices = LETTER_FOR[c] ?? [c];
     options = options.flatMap((start) => choices.map((choice) => start + choice));
   }
+  // Keep only the guesses that are real codes.
   return options.filter((code) => known.includes(code));
 }
 
 // Writes the error for a part that should be all digits, naming the wrong characters.
 // Used by: readPart() for CINs and checkLlpin() for LLPINs.
 function digitProblem(text, label) {
+  // Collect each wrong character once, so "AAB" is reported as A and B.
   const wrong = [...new Set([...text].filter((c) => !onlyDigits(c)))];
   return `The ${label} ${quote(text)} must be all digits, but has ${wrong.map(quote).join(' and ')}.`;
 }
@@ -86,6 +98,7 @@ function digitProblem(text, label) {
 // Cuts a 21-character CIN into its six parts by position.
 // Used by: checkCin(), which then sends each part to readPart().
 function splitCin(id) {
+  // Move along the number, taking 1, 5, 2, 4, 3 and then 6 characters.
   let at = 0;
   return PARTS.map((part) => {
     const text = id.slice(at, at + part.size);
@@ -98,6 +111,7 @@ function splitCin(id) {
 // This lets us say which part is short, not only "1 character is missing".
 // Returns null if the pattern is unclear. Used by: checkCin().
 function splitUneven(id) {
+  // One letter, digits, two letters, digits, three letters, digits.
   const match = id.match(/^([A-Z])([0-9]*)([A-Z]{2})([0-9]*)([A-Z]{3})([0-9]*)$/);
   return match && PARTS.map((part, i) => ({ ...part, text: match[i + 1] }));
 }
@@ -107,8 +121,10 @@ function splitUneven(id) {
 // Adds { fix } when there is one clear correction.
 // Uses: STATES, WRONG_STATES and TYPES from codes.js. Used by: checkCin(), once per part.
 function readPart({ key, name, text, digits }, thisYear) {
+  // Industry code, year and registration number: every character must be a digit.
   if (digits && !onlyDigits(text)) return { problem: digitProblem(text, name), fix: toDigits(text) };
 
+  // Listing letter: only L or U is allowed.
   if (key === 'listing') {
     if (text === 'L') return { meaning: 'Listed' };
     if (text === 'U') return { meaning: 'Unlisted' };
@@ -117,25 +133,30 @@ function readPart({ key, name, text, digits }, thisYear) {
       fix: text === '1' || text === 'I' ? 'L' : undefined,
     };
   }
+  // State code: look it up in the list of accepted codes.
   if (key === 'state') {
     const found = STATES[text];
     if (found) return { meaning: found.office ? `${found.state} (${found.office} office)` : found.state };
+    // A known mix-up, such as CG for Chhattisgarh, gets a more helpful message.
     if (WRONG_STATES[text]) {
       const right = WRONG_STATES[text];
       return { problem: `${quote(text)} is not a known CIN state code. ${STATES[right].state} uses ${right}.`, fix: right };
     }
+    // Otherwise see if it is a mistyped code. Suggest one only if there is a single match.
     const codes = toKnownCodes(text, Object.keys(STATES));
     return {
       problem: `${quote(text)} (characters 7 and 8) is not a known state code.`,
       fix: codes.length === 1 ? codes[0] : undefined,
     };
   }
+  // Year: not in the future, and not before company registration began.
   if (key === 'year') {
     const year = Number(text);
     if (year > thisYear) return { problem: `The year ${text} is in the future.` };
     if (year < FIRST_YEAR) return { problem: `The year ${text} is too early. India began registering companies in ${FIRST_YEAR}.` };
     return { meaning: 'Year of incorporation' };
   }
+  // Company type: look it up in the list, and try look-alikes if it is not there.
   if (key === 'type') {
     if (TYPES[text]) return { meaning: TYPES[text].name };
     const codes = toKnownCodes(text, Object.keys(TYPES));
@@ -144,6 +165,7 @@ function readPart({ key, name, text, digits }, thisYear) {
       fix: codes.length === 1 ? codes[0] : undefined,
     };
   }
+  // The industry code and registration number only need to be digits, checked above.
   return { meaning: key === 'industry' ? 'Business activity' : 'Given by the registrar' };
 }
 
@@ -154,21 +176,26 @@ function readPart({ key, name, text, digits }, thisYear) {
 // 4. No problem: fill in listing, state, year and type, then add warnings for odd combinations.
 // Used by: check().
 function checkCin(id, thisYear) {
+  // Start with an empty result and fill it in below.
   const result = { kind: 'Company', id, problems: [], warnings: [], parts: [] };
 
+  // WRONG LENGTH: say how many characters are missing or extra.
   if (id.length !== CIN_LENGTH) {
     const gap = CIN_LENGTH - id.length;
     result.problems.push(
       `A CIN has ${CIN_LENGTH} characters. This has ${id.length}, so ${plural(Math.abs(gap), 'character')} ${Math.abs(gap) === 1 ? 'is' : 'are'} ${gap > 0 ? 'missing' : 'extra'}.`,
     );
+    // Then try to find which part is the wrong length. If that is unclear, stop here.
     const uneven = splitUneven(id);
     if (!uneven) return result;
     result.parts = uneven.map((part) => {
+      // This part has the right length, so check it as normal.
       if (part.text.length === part.size) {
         const { problem, meaning } = readPart(part, thisYear);
         if (problem) result.problems.push(problem);
         return { label: part.label, text: part.text, meaning: meaning ?? 'Not valid', ok: !problem };
       }
+      // This part is the short or long one.
       const found = part.text.length;
       result.problems.push(`The ${part.name} has ${plural(found, 'digit')}. It needs ${part.size}.`);
       return { label: part.label, text: part.text, meaning: `Needs ${part.size} digits`, ok: false };
@@ -176,6 +203,8 @@ function checkCin(id, thisYear) {
     return result;
   }
 
+  // RIGHT LENGTH: check all six parts. values keeps the good ones.
+  // corrected rebuilds the number with any fixes, to use as the suggestion.
   const values = {};
   let corrected = '';
   result.parts = splitCin(id).map((part) => {
@@ -186,11 +215,13 @@ function checkCin(id, thisYear) {
     return { label: part.label, text: part.text, meaning: meaning ?? 'Not valid', ok: !problem };
   });
 
+  // Something is wrong. Offer the corrected number only if it passes every check itself.
   if (result.problems.length) {
     if (corrected !== id && checkCin(corrected, thisYear).problems.length === 0) result.suggestion = corrected;
     return result;
   }
 
+  // Everything is right, so turn the codes into words for the page.
   const type = TYPES[values.type];
   const place = STATES[values.state];
   Object.assign(result, {
@@ -200,6 +231,7 @@ function checkCin(id, thisYear) {
     year: Number(values.year),
     type: type.name,
   });
+  // WARNINGS: the format is valid, but these combinations are worth a second look.
   if (values.listing === 'L' && type.closed) {
     result.warnings.push('It says both listed and private. A private company cannot be listed, so check the first letter and the company type.');
   }
@@ -212,21 +244,26 @@ function checkCin(id, thisYear) {
 // It never sets a state, year or listing status, because an LLPIN does not contain them.
 // Used by: check().
 function checkLlpin(id) {
+  // Start with an empty result and fill it in below.
   const result = { kind: 'LLP', id, problems: [], warnings: [], parts: [] };
+  // Wrong length: nothing more can be checked.
   if (id.length !== 7) {
     result.problems.push(`An LLPIN has 3 letters and 4 digits, 7 characters in all. This has ${id.length}.`);
     return result;
   }
+  // Cut it into three letters and four digits, and check each half.
   const letters = id.slice(0, 3);
   const digits = id.slice(3);
   const lettersOk = /^[A-Z]{3}$/.test(letters);
   const digitsOk = onlyDigits(digits);
   if (!lettersOk) result.problems.push(`The first three characters ${quote(letters)} must all be letters.`);
   if (!digitsOk) result.problems.push(digitProblem(digits, 'last four characters'));
+  // The two halves, for the breakdown on the page.
   result.parts = [
     { label: 'Letters', text: letters, meaning: lettersOk ? 'Series, no other meaning' : 'Must be 3 letters', ok: lettersOk },
     { label: 'Digits', text: digits, meaning: digitsOk ? 'Serial number' : 'Must be 4 digits', ok: digitsOk },
   ];
+  // Valid: write it in the usual style, with a hyphen.
   if (!result.problems.length) {
     result.id = `${letters}-${digits}`;
     result.type = 'Limited liability partnership';
@@ -254,23 +291,29 @@ const OTHER_NUMBERS = [
 // thisYear can be passed in so that tests do not depend on today's date.
 // Used by: checkList(), and by drawExample() in app.js for the "How to read a CIN" example.
 export function check(raw, { thisYear = new Date().getFullYear() } = {}) {
+  // Clean the text, then gather what is needed to decide what it is.
   const id = tidy(raw);
   const other = OTHER_NUMBERS.find(([pattern]) => pattern.test(id));
   const digitCount = (id.match(/[0-9]/g) ?? []).length;
   let result;
 
+  // Another ID, such as a PAN: say so instead of listing CIN errors.
   if (other) {
     result = { problems: [other[1]] };
   } else if (id.length >= 15 && id.length <= 27 && digitCount >= 6) {
+    // Roughly as long as a CIN, with enough digits: treat it as a CIN, even if it has mistakes.
     result = checkCin(id, thisYear);
   } else if (id.length >= 5 && id.length <= 9 && digitCount >= 2 && /^[A-Z0-9]{2}/.test(id) && /[A-Z]/.test(id)) {
+    // Roughly as long as an LLPIN, with letters and digits: treat it as an LLPIN.
     result = checkLlpin(id);
   } else {
+    // Nothing matches: explain what both numbers look like.
     result = {
       problems: ['This is not a CIN or an LLPIN. A CIN has 21 characters, like L17110MH1973PLC019786. An LLPIN looks like AAA-1234.'],
     };
   }
 
+  // Add anything still missing, then set the final status.
   result = { kind: null, id, warnings: [], parts: [], ...result, raw };
   result.status = result.problems.length ? 'invalid' : result.warnings.length ? 'warning' : 'valid';
   return result;
@@ -285,17 +328,22 @@ const COMPLETE = /^(?:[A-Z0-9]{21}|[A-Z]{3}-?[0-9]{4})$/i;
 // Used by: checkList().
 export function split(text) {
   const found = [];
+  // The current line number, and how far the line count has reached.
   let line = 1;
   let lineStart = 0;
+  // Each chunk is the text between two separators.
   for (const chunk of text.matchAll(/[^\n\r,;\t]+/g)) {
+    // Count the new lines passed since the last chunk.
     for (let i = lineStart; i < chunk.index; i++) if (text[i] === '\n') line++;
     lineStart = chunk.index;
+    // Split the chunk at spaces, and skip it if it is blank.
     const words = [...chunk[0].matchAll(/\S+/g)];
     if (!words.length) continue;
     // Several complete numbers separated only by spaces are separate entries.
     if (words.length > 1 && words.every(([word]) => COMPLETE.test(word))) {
       for (const word of words) found.push({ raw: word[0], start: chunk.index + word.index, line });
     } else {
+      // Otherwise the whole chunk is one entry, such as "L17110 MH 1973 PLC 019786".
       const raw = chunk[0].trim();
       found.push({ raw, start: chunk.index + words[0].index, line });
     }
@@ -310,9 +358,12 @@ export function split(text) {
 // applyFix() in app.js uses copies to correct them all, and csv.js lists their lines.
 // Used by: run() in app.js. Returns the list of results that the whole page is drawn from.
 export function checkList(text, options) {
+  // Remembers each number already met, so a repeat can be added to it.
   const seen = new Map();
   for (const entry of split(text)) {
+    // Compare cleaned-up numbers. If nothing is left after cleaning, compare the text as typed.
     const key = tidy(entry.raw) || entry.raw;
+    // Seen before: only note where it was repeated. New: check it and keep the result.
     if (seen.has(key)) seen.get(key).copies.push(entry);
     else seen.set(key, { ...entry, ...check(entry.raw, options), copies: [entry] });
   }

@@ -11,6 +11,7 @@ import { toCsv } from '../js/csv.js';
 const at = { thisYear: 2026 };
 const see = (raw) => check(raw, at);
 
+// The most basic check: the CIN in the brief gives the right facts.
 test('reads the example from the brief', () => {
   const r = see('L17110MH1973PLC019786');
   assert.equal(r.status, 'valid');
@@ -33,6 +34,7 @@ const REAL = {
   U80300MH1986GAT039148: 'Maharashtra', U18204WB2013ULT196730: 'West Bengal',
   U40108CT2003SGC015822: 'Chhattisgarh', U27104CT2025PTC017395: 'Chhattisgarh',
 };
+// One test for each real number above: it must be valid and in the right state.
 for (const [cin, state] of Object.entries(REAL)) {
   test(`accepts real CIN ${cin}`, () => {
     const r = see(cin);
@@ -41,11 +43,13 @@ for (const [cin, state] of Object.entries(REAL)) {
   });
 }
 
+// Every code in codes.js works, so a typing slip in the lists is caught.
 test('every state and type code is accepted', () => {
   for (const s of Object.keys(STATES)) assert.equal(see(`U17110${s}2001PLC019786`).problems.length, 0, s);
   for (const t of Object.keys(TYPES)) assert.equal(see(`U17110MH2001${t}019786`).problems.length, 0, t);
 });
 
+// An LLPIN is accepted in any style, and never claims facts it does not contain.
 test('LLPIN is valid and claims no state, year or listing', () => {
   for (const raw of ['AAA-1234', 'aaa1234', 'ACL-1879', 'LLPIN: AAA-1234', 'AAA – 1234']) {
     const r = see(raw);
@@ -56,6 +60,7 @@ test('LLPIN is valid and claims no state, year or listing', () => {
   assert.equal(see('aaa1234').id, 'AAA-1234');
 });
 
+// Harmless differences in how people write a number do not matter.
 test('ignores spacing, case and labels', () => {
   for (const raw of ['l17110mh1973plc019786', ' L17110 MH 1973 PLC 019786 ', 'L17110-MH-1973-PLC-019786',
     'CIN: L17110MH1973PLC019786', 'CIN No. L17110MH1973PLC019786', '3. L17110MH1973PLC019786', '"L17110MH1973PLC019786"',
@@ -65,6 +70,7 @@ test('ignores spacing, case and labels', () => {
   }
 });
 
+// Each kind of mistake gets its own message. Left: the input. Right: words the message must contain.
 test('says exactly what is wrong', () => {
   const cases = [
     ['X17110MH1973PLC019786', /first character.*“X”/],
@@ -91,10 +97,12 @@ test('says exactly what is wrong', () => {
   }
 });
 
+// Four mistakes in one number give four messages.
 test('reports every problem, not only the first', () => {
   assert.equal(see('X17110XX2099XYZ019786').problems.length, 4);
 });
 
+// Look-alikes such as O and 0 get a suggestion, but the number still counts as not valid.
 test('suggests a fix for look-alikes but never applies it', () => {
   const cases = {
     L1711OMH1973PLC019786: 'L17110MH1973PLC019786',
@@ -113,17 +121,20 @@ test('suggests a fix for look-alikes but never applies it', () => {
   }
 });
 
+// No suggestion when the right answer is not clear.
 test('makes no suggestion when it would be a guess', () => {
   for (const raw of ['L17110XX1973PLC019786', 'L17110MH2027PLC019786', 'A1A-1234', 'L17110MH1973PLC19786']) {
     assert.equal(see(raw).suggestion, undefined, raw);
   }
 });
 
+// Listed and private together is a warning. Unlisted and private is normal.
 test('warns when listed and private contradict', () => {
   assert.equal(see('L01631KA2010PTC096843').status, 'warning');
   assert.equal(see('U01631KA2010PTC096843').status, 'valid');
 });
 
+// Cutting up a list: blank lines are skipped, and each entry keeps its line and position.
 test('splits lists and keeps line numbers', () => {
   assert.deepEqual(split(''), []);
   assert.deepEqual(split(' \n\n , ;\t'), []);
@@ -133,17 +144,20 @@ test('splits lists and keeps line numbers', () => {
   for (const f of found) assert.equal(text.slice(f.start, f.start + f.raw.length), f.raw);
 });
 
+// The same number in three styles becomes one result that remembers all three lines.
 test('shows a repeated number once, however it was written', () => {
   const list = checkList('AAA-1234\naaa1234\nAAB-1234\n"AAA 1234"', at);
   assert.deepEqual(list.map((r) => r.id), ['AAA-1234', 'AAB-1234']);
   assert.deepEqual(list.map((r) => r.copies.map((c) => c.line)), [[1, 2, 4], [3]]);
 });
 
+// Repeated mistakes join too, but a mistyped number never joins the correct one.
 test('joins repeated mistakes, but not different ones', () => {
   const list = checkList('L1711OMH1973PLC019786\nL17110MH1973PLC019786\nl1711omh1973plc019786\nhello\nHELLO', at);
   assert.deepEqual(list.map((r) => r.copies.length), [2, 1, 2]);
 });
 
+// Every kind of clean-up in tidy(). All of these must read as the same CIN.
 test('cleans up harmless characters around and inside a number', () => {
   const same = [
     '  L17110MH1973PLC019786  ', 'l17110mh1973plc019786', 'L17110 MH 1973 PLC 019786', 'L-17110-MH-1973-PLC-019786',
@@ -156,18 +170,21 @@ test('cleans up harmless characters around and inside a number', () => {
   for (const text of same) assert.equal(check(text, at).id, 'L17110MH1973PLC019786', text);
 });
 
+// Characters that are not harmless must be reported, including letters from other alphabets.
 test('reports other characters instead of removing or swapping them', () => {
   for (const text of ['L17110/MH1973PLC019786', 'L17110_MH1973PLC019786', 'L17110MH1973PLC01978#', 'L17110МН1973PLC019786', 'L17110MH1973PLC01978O', 'AAA/1234', 'ıAA-1234']) {
     assert.equal(check(text, at).status, 'invalid', text);
   }
 });
 
+// Very long runs of one character must not freeze the page.
 test('long runs of spaces or quotes do not slow the page', () => {
   const started = Date.now();
   for (const c of [' ', '"', '.', '-']) checkList(`A${c.repeat(100000)}B`, at);
   assert.ok(Date.now() - started < 1000);
 });
 
+// 20,000 numbers, and one enormous entry, must finish quickly.
 test('handles very long input quickly', () => {
   const started = Date.now();
   assert.equal(checkList(Array.from({ length: 20000 }, (_, i) => `U72900KA2010PTC${String(i).padStart(6, '0')}`).join('\n'), at).length, 20000);
@@ -175,6 +192,7 @@ test('handles very long input quickly', () => {
   assert.ok(Date.now() - started < 3000);
 });
 
+// The download: safe from formulas, and one row for a repeated number with its lines.
 test('CSV quotes text and disarms formulas', () => {
   const csv = toCsv(checkList('=HYPERLINK("x")\nAAA-1234', at));
   assert.match(csv, /"'=HYPERLINK\(""x""\)"/);

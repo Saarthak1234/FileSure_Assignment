@@ -6429,6 +6429,2005 @@ cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker" && git add -A &&
 
 **Before you submit**, run both steps once more so the file includes our last messages. The deadline is tomorrow, 2 January, at 11:59 pm India time, and you still have the video to record.
 
+---
+
+## User (01 Jan 2027, 20:43 IST)
+
+I have ran the python file to hide the details you mentioned.
+
+---
+
+## Claude (01 Jan 2027, 20:43 IST)
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan - I'll check the hidden details, see whether the code is on GitHub, and turn on the live page if it is.</summary>
+
+
+```json
+{
+  "intro": "I'll check the hidden details, see whether the code is on GitHub, and turn on the live page if it is.",
+  "scope": "continuation",
+  "items": [
+    {
+      "content": "Check the chat file",
+      "status": "in_progress"
+    },
+    {
+      "content": "Check what is on GitHub",
+      "status": "pending"
+    },
+    {
+      "content": "Turn on and test the live page",
+      "status": "pending"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Check the hidden details and whether the code is on GitHub</summary>
+
+
+```json
+{
+  "description": "Check the hidden details and whether the code is on GitHub"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+ls -la ai-chats; sed -n 1,12p ai-chats/chat.md
+python3 - <<'E'
+import re
+s=open('ai-chats/chat.md').read()
+src=open('../export-chats.py').read()
+pat=re.search(r"PRIVATE = r'(.*)'",src).group(1)
+print('left over:',len(re.findall(pat,s,flags=re.I)),'hidden:',s.count('[hidden]'))
+print('secrets:',len(re.findall(r'gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16}',s)))
+print('emails:',set(re.findall(r'[\w.+-]+@[\w-]+\.[\w.]+',s)))
+E
+git status --short; git log --oneline -3; git ls-remote origin; echo "remote exit $?"
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__wrap_up</summary>
+
+
+```json
+{
+  "recap": "The private names are hidden in the chat file and it is safe to publish. The page is still not online: nothing has been committed or pushed since the first commit, and the GitHub repo is empty.",
+  "ask": "Who should push the code to GitHub?",
+  "actions": [
+    {
+      "label": "I've pushed it"
+    },
+    {
+      "label": "Push it for me"
+    }
+  ],
+  "blocked": true
+}
+```
+
+</details>
+
+The private names are properly hidden: your other GitHub account, the private repo names and the work domain no longer appear anywhere in the chat file. I found no passwords or keys either, and the top of the file says that 27 mentions were hidden.
+
+**The page still isn't online**, because the code hasn't been pushed yet and your GitHub repo is empty. You said you'd do the pushes yourself, so run this next:
+
+```bash
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker" && git add -A && git commit -m "Redesign results, add pages, comments and AI chats" && git push -u origin main
+```
+
+This makes the code and the chat file public in `Saarthak1234/FileSure_Assignment`.
+
+Once it's pushed, tell me and I'll turn on GitHub Pages, then test the live link on laptop and phone sizes. If you'd rather I did the push too, just say so.
+
+The chat file stops at the moment you ran the script, so run the script and push once more just before you submit.
+
+---
+
+## User (01 Jan 2027, 20:44 IST)
+
+I've pushed it
+
+---
+
+## Claude (01 Jan 2027, 20:44 IST)
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan - I'll confirm the push, turn on GitHub Pages and test the live link.</summary>
+
+
+```json
+{
+  "intro": "I'll confirm the push, turn on GitHub Pages and test the live link.",
+  "scope": "continuation",
+  "items": [
+    {
+      "content": "Confirm the push",
+      "status": "in_progress"
+    },
+    {
+      "content": "Turn on GitHub Pages",
+      "status": "pending"
+    },
+    {
+      "content": "Test the live page",
+      "status": "pending"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Confirm the push, turn on GitHub Pages and wait for the page</summary>
+
+
+```json
+{
+  "description": "Confirm the push, turn on GitHub Pages and wait for the page",
+  "timeout": 90000
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+git status --short; git log --oneline -3; git ls-remote origin
+R=repos/Saarthak1234/FileSure_Assignment
+[ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)" ] && echo "GitHub matches local" && { gh api $R/pages -q .html_url 2>/dev/null || gh api -X POST $R/pages -f 'source[branch]=main' -f 'source[path]=/' -q .html_url; }
+U=https://saarthak1234.github.io/FileSure_Assignment/
+for i in $(seq 1 11); do c=$(curl -s -o /dev/null -w '%{http_code}' $U); [ $c = 200 ] && break; sleep 5; done; echo "live: $c"
+gh api $R/pages/builds/latest -q '.status'
+```
+
+</details>
+
+It's live. Now I'll test the real link the way a visitor would use it.
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan</summary>
+
+
+```json
+{
+  "done": [
+    1,
+    2
+  ],
+  "start": 3
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Compare live files with local ones and run tests in parallel</summary>
+
+
+```json
+{
+  "description": "Compare live files with local ones and run tests in parallel"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+U=https://saarthak1234.github.io/FileSure_Assignment
+for f in index.html styles.css js/app.js js/checker.js js/codes.js js/csv.js; do (curl -s -m 20 "$U/$f" | cmp -s - "$f" && echo "same $f" || echo "DIFFERENT $f") & done
+(curl -s -o /dev/null -m 20 -w '%{http_code} repo signed out\n' https://github.com/Saarthak1234/FileSure_Assignment) &
+(curl -s -o /dev/null -m 20 -w '%{http_code} chat file signed out\n' https://raw.githubusercontent.com/Saarthak1234/FileSure_Assignment/main/ai-chats/chat.md) &
+(npm test 2>&1 | grep -E '^# (pass|fail)') & wait
+```
+
+</details>
+
+<details><summary>Tool used: mcp__Claude_Browser__browser_batch</summary>
+
+
+```json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://saarthak1234.github.io/FileSure_Assignment/"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "const o={},i=document.querySelector('#input'),f=document.querySelector('#form'),R=()=>document.querySelector('#results').innerText.replace(/\\s+/g,' ').slice(0,170);f.requestSubmit();o.empty=R();i.value='<b>hello</b>';f.requestSubmit();o.wrong=R();i.value='9'.repeat(100000);f.requestSubmit();o.long=R();i.value='L17110MH1973PLC019786';f.requestSubmit();o.one=R();i.value='';document.querySelector('[data-tab=list]').click();o.list=R();o.rows=document.querySelectorAll('tbody').length;o.width=document.documentElement.scrollWidth;await new Promise(r=>setTimeout(r,800));scrollTo(0,0);o"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot"
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "mobile"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://saarthak1234.github.io/FileSure_Assignment/?m=1"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "document.querySelector('[data-tab=list]').click();await new Promise(r=>setTimeout(r,800));scrollTo(0,0);document.documentElement.scrollWidth"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.6
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "onlyErrors": true
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "desktop"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__wrap_up</summary>
+
+
+```json
+{
+  "recap": "The CIN checker is live on GitHub Pages and opens without signing in. It works at laptop and phone sizes, and all 39 tests pass. Still to do: record the video, refresh the chat file and submit by 2 January, 11:59 pm India time."
+}
+```
+
+</details>
+
+**Your page is live:** https://saarthak1234.github.io/FileSure_Assignment/
+
+## What I tested on the live link
+- It opens without signing in, and so do the repo and the chat file.
+- The page, style and script files online match the ones on your Mac exactly.
+- A single number, the 40-number list, an empty box, wrong text and a 100,000-character line all gave the right result.
+- It fits laptop and phone sizes with no errors. I tested the phone size in a resized browser, so please open it once on your real phone too.
+
+## What to submit
+| Item | Status |
+|---|---|
+| Live link | Ready: the link above |
+| Code repository | Ready: https://github.com/Saarthak1234/FileSure_Assignment |
+| AI chats | In the repo, but needs one last refresh |
+| Video | **Still to record** |
+
+Send everything from the [Send your work](https://careers.filesure.in/project/send) tab by **tomorrow, 2 January, 11:59 pm India time**.
+
+## Before you submit
+**1. Record the video**, about 5 minutes and 10 at most, with your camera on. The brief doesn't allow an AI-written script, so it should be in your own words.
+
+**2. Refresh the chat file** once you've finished chatting here and in the original chat:
+
+```bash
+python3 "/Users/saarthakagarwal0408/FileSure assignment/export-chats.py" --hide-private
+```
+
+```bash
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker" && git add -A && git commit -m "Update AI chats" && git push
+```
+
+**3. Open the chat file on GitHub** and check that your own messages show in full, as the brief asks.
+
+From now on, every push updates the live page within a minute or two. If you change the design again, raise the `?v=2` numbers in `index.html` so visitors get the new version.
+
+---
+
+## User (01 Jan 2027, 20:58 IST)
+
+I also want you to add certain cases which I forgot to add. First is if there are duplicates, don't add them again and again just show them as one. Also what special characters and even normal characters are filtered or normalised when filtering out to check the number and what types of filters are applied??
+
+---
+
+## Claude (01 Jan 2027, 20:58 IST)
+
+I'll read how duplicates and clean-up work now, so my answer comes from the code itself.
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan - I'll show each repeated number once, and check exactly which characters get cleaned up before a number is checked.</summary>
+
+
+```json
+{
+  "intro": "I'll show each repeated number once, and check exactly which characters get cleaned up before a number is checked.",
+  "scope": "continuation",
+  "items": [
+    {
+      "content": "Read the clean-up and duplicate code",
+      "status": "in_progress"
+    },
+    {
+      "content": "Show each duplicate only once",
+      "status": "pending"
+    },
+    {
+      "content": "Test clean-up with tricky characters",
+      "status": "pending"
+    },
+    {
+      "content": "Check on laptop and phone",
+      "status": "pending"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Read the checker, CSV code and duplicate handling</summary>
+
+
+```json
+{
+  "description": "Read the checker, CSV code and duplicate handling"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+cat js/checker.js js/csv.js; grep -n -i 'duplicate\|\.line\b\|lines\|entered\|applyFix' js/app.js tests/*.js docs/RULES.md README.md index.html styles.css; git status --short
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Read the page code</summary>
+
+
+```json
+{
+  "command": "cd \"/Users/saarthakagarwal0408/FileSure assignment/cin-checker\"; cat js/app.js",
+  "description": "Read the page code"
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan</summary>
+
+
+```json
+{
+  "advance": true
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Merge duplicates into one result and tighten the clean-up step</summary>
+
+
+```json
+{
+  "description": "Merge duplicates into one result and tighten the clean-up step"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+grep -n '^#' docs/RULES.md; grep -n -i 'space\|hyphen\|tidy\|clean' docs/RULES.md; sed -n 128,142p tests/checker.test.js; grep -n -i 'csv' tests/checker.test.js; grep -n 'dup' styles.css
+cat > "$TMPDIR/e.py" <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a[:60],s.count(a)); s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('js/checker.js',[
+("""// Removes spaces, hyphens, quotes, list numbers and labels such as "CIN:", then uses capitals.
+// It never swaps a letter or digit for another, because fixes must be the user's choice.
+""","""// In order: turns full-width letters into normal ones, removes invisible characters, treats every
+// kind of dash as a hyphen, removes quotes, brackets and bullets around the number, then a list
+// number such as "1.", then a label such as "CIN:", then all spaces and hyphens, then uses capitals.
+// Anything else, such as "/" or "_" inside a number, is kept and reported as a mistake.
+// It never swaps a letter or digit for another, because fixes must be the user's choice.
+// Only a to z become capitals, so a foreign letter is not quietly turned into an English one.
+"""),
+(r"""    .replace(/[\u200B-\u200F\u2060\uFEFF]/g, '')""",r"""    .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')"""),
+(r"""    .replace(/^["'(\[]+|["')\].]+$/g, '')""",r"""    .replace(/^["'`“”‘’(\[{|•·*\s]+|["'`“”‘’)\]}|.\s]+$/g, '')"""),
+("""    .toUpperCase();
+}""","""    .replace(/[a-z]/g, (c) => c.toUpperCase());
+}"""),
+("""// Runs split(), then check() on each entry, and marks repeats of an earlier entry.
+""","""// Runs split(), then check() on each entry. A number entered more than once becomes ONE result.
+// Repeats are compared after tidy(), so "aaa 1234" and "AAA-1234" are the same number.
+// Each result has copies: the line and position of every time it was entered, first one first.
+// applyFix() in app.js uses copies to correct them all, and csv.js lists their lines.
+"""),
+("""  const firstSeen = new Map();
+  return split(text).map((entry) => {
+    const result = { ...entry, ...check(entry.raw, options) };
+    if (firstSeen.has(result.id)) result.duplicateOf = firstSeen.get(result.id);
+    else firstSeen.set(result.id, entry.line);
+    return result;
+  });
+}""","""  const seen = new Map();
+  for (const entry of split(text)) {
+    const key = tidy(entry.raw) || entry.raw;
+    if (seen.has(key)) seen.get(key).copies.push(entry);
+    else seen.set(key, { ...entry, ...check(entry.raw, options), copies: [entry] });
+  }
+  return [...seen.values()];
+}"""),
+])
+edit('js/csv.js',[
+("    r.line, r.raw,","    r.copies.map((c) => c.line).slice(0, 100).join(', '), r.copies.length, r.raw,"),
+("""r.suggestion,
+    r.duplicateOf ? `Same as line ${r.duplicateOf}` : '',
+""","""r.suggestion,
+"""),
+("['Line', 'You","['Lines', 'Times entered', 'You"),
+(", 'Suggested fix', 'Duplicate']",", 'Suggested fix']"),
+("then one row for each result.","then one row for each different number.\n// Repeated numbers list their lines (the first 100) and how many times they were entered."),
+])
+edit('js/app.js',[
+("from './checker.js'","from './checker.js?v=3'"),("from './csv.js'","from './csv.js?v=3'"),
+("// Runs only when the user clicks \"Use this\". Nothing is ever corrected without that click.\n// Replaces that one entry in the box, using the position saved by split(), then checks again.",
+ "// Runs only when the user clicks \"Use this\". Nothing is ever corrected without that click.\n// Replaces every copy of that entry in the box, using the positions saved by split(), then\n// checks again. Works from the first copy to the last and joins the pieces."),
+("  input.value = input.value.slice(0, r.start) + r.suggestion + input.value.slice(r.start + r.raw.length);\n",
+"""  const pieces = [];
+  let at = 0;
+  for (const copy of r.copies) {
+    pieces.push(input.value.slice(at, copy.start), r.suggestion);
+    at = copy.start + copy.raw.length;
+  }
+  input.value = pieces.join('') + input.value.slice(at);
+"""),
+("// Writes the plain-English summary","""// Says where else a repeated number was entered, such as "Also on lines 9 and 12".
+// Gives only the count when there are many, or when the repeats are on the same line.
+// Returns nothing for a number entered once. Used by: drawSingle() and row().
+function repeated(r) {
+  const [first, ...others] = r.copies.map((c) => c.line);
+  if (!others.length) return null;
+  const separate = new Set([first, ...others]).size === r.copies.length;
+  if (others.length > 3 || !separate) return `Entered ${r.copies.length.toLocaleString('en-IN')} times`;
+  const last = others.pop();
+  return others.length ? `Also on lines ${others.join(', ')} and ${last}` : `Also on line ${last}`;
+}
+
+// Writes the plain-English summary"""),
+("    text && el('p', { class: 'sentence' }, text),\n    (r.","    text && el('p', { class: 'sentence' }, text),\n    r.copies.length > 1 && el('p', { class: 'dup' }, `${repeated(r)}, shown once.`),\n    (r."),
+("r.duplicateOf && el('span', { class: 'dup' }, `Same as line ${r.duplicateOf}`)","r.copies.length > 1 && el('span', { class: 'dup' }, repeated(r))"),
+("// Used by: draw(), when exactly one number was entered.","// Used by: draw(), when there is one number, even if it was entered several times."),
+("// Used by: draw(), when two or more numbers were entered.","// Used by: draw(), when there are two or more different numbers. All counts ignore repeats."),
+("  const repeats = results.filter((r) => r.duplicateOf).length;\n","  const repeats = entered() - results.length;\n"),
+("`${many(repeats, 'duplicate')}, marked in the table.`","`${many(repeats, 'duplicate')} removed. Each number is counted and shown once.`"),
+("// The results that match every active filter.","// How many numbers are in the box, counting repeats. Used by: drawList() and run().\nfunction entered() {\n  return results.reduce((sum, r) => sum + r.copies.length, 0);\n}\n\n// The results that match every active filter."),
+("`${many(results.length, 'number')} entered`","`${many(entered(), 'number')} entered`"),
+])
+edit('index.html',[('styles.css?v=2','styles.css?v=3'),('app.js?v=2','app.js?v=3'),("Raise the ?v= number here and on app.js below after a change","Raise the ?v= number here, on app.js below and in the imports at the top of app.js after a change")])
+edit('README.md',[("checks each entry and marks duplicates.","checks each entry and joins duplicates into one result."),("- **\"Valid format\"","- **Duplicates are shown once**, with the lines they came from. Counts and the download ignore repeats.\n- **\"Valid format\"")])
+E
+python3 "$TMPDIR/e.py" && node --check js/app.js && node --check js/checker.js
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Add tests and documentation for clean-up and duplicates, then run tests</summary>
+
+
+```json
+{
+  "description": "Add tests and documentation for clean-up and duplicates, then run tests"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+cat > "$TMPDIR/f.py" <<'E'
+p='js/checker.js'; s=open(p).read()
+a=r"""|["'`“”‘’)\]}|.\s]+$/g, '')"""; assert s.count(a)==1
+s=s.replace(a,r"""|(?<!["'`“”‘’)\]}|.\s])["'`“”‘’)\]}|.\s]+$/g, '')"""); open(p,'w').write(s)
+p='tests/checker.test.js'; s=open(p).read()
+i=s.index("test('marks duplicates written differently'"); j=s.index("test('handles very long input quickly'")
+s=s[:i]+r"""test('shows a repeated number once, however it was written', () => {
+  const list = checkList('AAA-1234\naaa1234\nAAB-1234\n"AAA 1234"', at);
+  assert.deepEqual(list.map((r) => r.id), ['AAA-1234', 'AAB-1234']);
+  assert.deepEqual(list.map((r) => r.copies.map((c) => c.line)), [[1, 2, 4], [3]]);
+});
+
+test('joins repeated mistakes, but not different ones', () => {
+  const list = checkList('L1711OMH1973PLC019786\nL17110MH1973PLC019786\nl1711omh1973plc019786\nhello\nHELLO', at);
+  assert.deepEqual(list.map((r) => r.copies.length), [2, 1, 2]);
+});
+
+test('cleans up harmless characters around and inside a number', () => {
+  const same = [
+    '  L17110MH1973PLC019786  ', 'l17110mh1973plc019786', 'L17110 MH 1973 PLC 019786', 'L-17110-MH-1973-PLC-019786',
+    'L17110–MH—1973‑PLC−019786', '"L17110MH1973PLC019786"', '“L17110MH1973PLC019786”', "'L17110MH1973PLC019786'",
+    '(L17110MH1973PLC019786)', '[L17110MH1973PLC019786].', '• L17110MH1973PLC019786', '* L17110MH1973PLC019786',
+    '- L17110MH1973PLC019786', '12. L17110MH1973PLC019786', '3) L17110MH1973PLC019786', 'CIN: L17110MH1973PLC019786',
+    'CIN No. L17110MH1973PLC019786', '| L17110MH1973PLC019786 |', 'L17110\u00A0MH1973PLC019786', '\uFEFFL17110\u200BMH1973PLC019786',
+    '\u202DL17110MH1973PLC019786\u202C', 'L17110\u00ADMH1973PLC019786', 'Ｌ１７１１０ＭＨ１９７３ＰＬＣ０１９７８６',
+  ];
+  for (const text of same) assert.equal(read(text).id, 'L17110MH1973PLC019786', text);
+});
+
+test('reports other characters instead of removing or swapping them', () => {
+  for (const text of ['L17110/MH1973PLC019786', 'L17110_MH1973PLC019786', 'L17110MH1973PLC01978#', 'L17110МН1973PLC019786', 'L17110MH1973PLC01978O', 'AAA/1234', 'ıAA-1234']) {
+    assert.equal(read(text).status, 'invalid', text);
+  }
+});
+
+test('long runs of spaces or quotes do not slow the page', () => {
+  const started = Date.now();
+  for (const c of [' ', '"', '.', '-']) checkList(`A${c.repeat(100000)}B`, at);
+  assert.ok(Date.now() - started < 1000);
+});
+
+"""+s[j:]
+i=s.index("  assert.equal(csv.split('\\r\\n').length, 3);"); 
+s=s.replace("  assert.equal(csv.split('\\r\\n').length, 3);","  assert.equal(csv.split('\\r\\n').length, 3);\n  const repeated = toCsv(checkList('AAA-1234\\nAAB-1234\\nAAA-1234', at)).split('\\r\\n');\n  assert.equal(repeated.length, 3);\n  assert.ok(repeated[1].startsWith('\"1, 3\",2,AAA-1234'));",1)
+open(p,'w').write(s)
+p='docs/RULES.md'; s=open(p).read()
+s=s.replace("## CIN: 21 characters","""## Clean-up before checking
+
+Done by `split()` and `tidy()` in `js/checker.js`, in this order.
+
+| Step | What happens |
+|---|---|
+| Separate | New lines, commas, semicolons and tabs start a new entry. So do spaces between two complete numbers |
+| Normalise | Full-width characters become normal ones, and every kind of dash becomes a hyphen |
+| Remove invisible characters | Zero-width spaces, soft hyphens, text direction marks and the byte order mark |
+| Trim the ends | Spaces, quotes, brackets, bullets, `\\|`, and full stops at the end |
+| Remove a list number | `12.` or `3)` followed by a space |
+| Remove a label | `CIN`, `CIN:`, `CIN No.`, `LLPIN Number` and similar |
+| Remove inside the number | Spaces and hyphens |
+| Capitals | `a` to `z` become `A` to `Z` |
+| Join repeats | Entries that are the same after clean-up become one result |
+
+Everything else is kept and reported as a mistake, including `/`, `_`, `#`, letters from other alphabets, and swaps such as `O` for `0`.
+
+## CIN: 21 characters""",1); open(p,'w').write(s)
+E
+python3 "$TMPDIR/f.py"; grep -n 'const read\|function read\|const at' tests/checker.test.js; npm test 2>&1 | grep -vE 'duration|^TAP|type:|^    |\.\.\.|---' | grep -E 'not ok|^# (pass|fail)|Error|actual|expected' ; npm test 2>&1 | grep -A18 '^not ok' | head -60
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Correct the tests and run them again</summary>
+
+
+```json
+{
+  "description": "Correct the tests and run them again"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+grep -n -A12 'handles very long input quickly' tests/checker.test.js
+python3 - <<'E'
+import re
+p='tests/checker.test.js'; s=open(p).read()
+s=s.replace('read(text)','check(text, at)')
+i=s.index("test('handles very long input quickly'"); t=s[i:]
+m=re.search(r"checkList\((.*?)\.repeat\(20000\), at\)",t) 
+print(m and m.group(0))
+if m:
+    t=t.replace(m.group(0),"checkList(Array.from({ length: 20000 }, (_, i) => `U72900KA2010PTC${String(i).padStart(6, '0')}`).join('\\n'), at)",1)
+open(p,'w').write(s[:i]+t)
+E
+npm test 2>&1 | grep -E '^not ok|^# (pass|fail)|error:'
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan</summary>
+
+
+```json
+{
+  "done": [
+    1,
+    2,
+    3
+  ],
+  "start": 4
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__Claude_Browser__browser_batch</summary>
+
+
+```json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://localhost:4173/?v=30"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "const o={},i=document.querySelector('#input'),f=document.querySelector('#form'),T=s=>document.querySelector(s)?.innerText.replace(/\\s+/g,' ');const go=t=>{i.value=t;f.requestSubmit()};go('AAA-1234\\naaa 1234\\n“AAA-1234”');o.single=T('#results').slice(0,200);o.count=T('#count');go('L1711OMH1973PLC019786\\nAAA-1234\\nl1711omh1973plc019786, AAB-1234');document.querySelector('.fix button').click();o.fixed=i.value;go(Array.from({length:200000},(_,k)=>'U72900KA2010PTC'+String(k%1000).padStart(6,'0')).join('\\n'));o.big=T('#count')+' | '+T('.overview div+div p')+' | '+T('table tbody');go('L17110MH1973PLC019786\\nAAA-1234\\nl17110 mh 1973 plc 019786\\n• AAA-1234\\n\"L17110MH1973PLC019786\"\\nL1711OMH1973PLC019786\\nL1711OMH1973PLC019786, L1711OMH1973PLC019786\\nU72900KA2010PTC086596');scrollTo(0,document.querySelector('.overview').getBoundingClientRect().top+scrollY-20);o"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "document.querySelector('.table-head').scrollIntoView();1"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.7
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "mobile"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "document.querySelector('.table-head').scrollIntoView();document.documentElement.scrollWidth"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.6
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "onlyErrors": true
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "desktop"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+All 43 tests pass. The local server has stopped, so I'll start it and run the page check again.
+
+<details><summary>Tool used: mcp__Claude_Browser__preview_start</summary>
+
+
+```json
+{
+  "name": "cin-checker"
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__Claude_Browser__browser_batch</summary>
+
+
+```json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://localhost:4173/?v=30"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "const o={},i=document.querySelector('#input'),f=document.querySelector('#form'),T=s=>document.querySelector(s)?.innerText.replace(/\\s+/g,' ');const go=t=>{i.value=t;f.requestSubmit()};go('AAA-1234\\naaa 1234\\n“AAA-1234”');o.single=T('#results').slice(0,200);o.count=T('#count');go('L1711OMH1973PLC019786\\nAAA-1234\\nl1711omh1973plc019786, AAB-1234');document.querySelector('.fix button').click();o.fixed=i.value;go(Array.from({length:200000},(_,k)=>'U72900KA2010PTC'+String(k%1000).padStart(6,'0')).join('\\n'));o.big=T('#count')+' | '+T('.overview div+div p')+' | '+T('table tbody');go('L17110MH1973PLC019786\\nAAA-1234\\nl17110 mh 1973 plc 019786\\n• AAA-1234\\n\"L17110MH1973PLC019786\"\\nL1711OMH1973PLC019786\\nL1711OMH1973PLC019786, L1711OMH1973PLC019786\\nU72900KA2010PTC086596');scrollTo(0,document.querySelector('.overview').getBoundingClientRect().top+scrollY-20);o"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "document.querySelector('.table-head').scrollIntoView();1"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.7
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "mobile"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "document.querySelector('.table-head').scrollIntoView();document.documentElement.scrollWidth"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.6
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "onlyErrors": true
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "desktop"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+My server is on port 4174, so I'll use that.
+
+<details><summary>Tool used: mcp__Claude_Browser__browser_batch</summary>
+
+
+```json
+{
+  "actions": [
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://localhost:4174/?v=30"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "const o={},i=document.querySelector('#input'),f=document.querySelector('#form'),T=s=>document.querySelector(s)?.innerText.replace(/\\s+/g,' ');const go=t=>{i.value=t;f.requestSubmit()};go('AAA-1234\\naaa 1234\\n“AAA-1234”');o.single=T('#results').slice(0,200);o.count=T('#count');go('L1711OMH1973PLC019786\\nAAA-1234\\nl1711omh1973plc019786, AAB-1234');document.querySelector('.fix button').click();o.fixed=i.value;go(Array.from({length:200000},(_,k)=>'U72900KA2010PTC'+String(k%1000).padStart(6,'0')).join('\\n'));o.big=T('#count')+' | '+T('.overview div+div p')+' | '+T('table tbody');go('L17110MH1973PLC019786\\nAAA-1234\\nl17110 mh 1973 plc 019786\\n• AAA-1234\\n\"L17110MH1973PLC019786\"\\nL1711OMH1973PLC019786\\nL1711OMH1973PLC019786, L1711OMH1973PLC019786\\nU72900KA2010PTC086596');scrollTo(0,document.querySelector('.overview').getBoundingClientRect().top+scrollY-20);o"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "document.querySelector('.table-head').scrollIntoView();1"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.7
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "mobile"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "document.querySelector('.table-head').scrollIntoView();document.documentElement.scrollWidth"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.6
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "onlyErrors": true
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "desktop"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__wrap_up</summary>
+
+
+```json
+{
+  "recap": "Each repeated number now shows once, with the lines it came from, and no longer inflates the counts. The clean-up step also handles curly quotes, bullets and more invisible characters. All 43 tests pass; the changes are not committed or on the live page yet.",
+  "ask": "Is this ready for you to push to the live page?",
+  "actions": [
+    {
+      "label": "I've pushed it"
+    },
+    {
+      "label": "Change something"
+    }
+  ]
+}
+```
+
+</details>
+
+Each number now appears only once, however many times it's pasted. This is on your Mac only, not on the live page yet.
+
+## Duplicates
+- The row shows where the repeats were, such as "Also on lines 3 and 5" or "Entered 3 times".
+- The ring, counts, filters and download count each number once. A line at the top says, for example, "5 duplicates removed".
+- `AAA-1234`, `aaa 1234` and `"AAA-1234"` count as the same number.
+- **Use this** now corrects every copy of a mistyped number in one click.
+- The pasted text itself isn't touched, so nobody loses their original list.
+
+## What gets cleaned up before checking
+| Step | What happens |
+|---|---|
+| Split into entries | At new lines, commas, semicolons and tabs, and at spaces between complete numbers |
+| Removed around the number | Spaces, quotes, brackets, bullets, `\|`, and full stops at the end |
+| Removed from the start | List numbers (`12.`, `3)`) and labels (`CIN:`, `LLPIN No.`) |
+| Removed inside the number | Spaces, every kind of dash, and invisible characters |
+| Converted | Small letters to capitals, and full-width characters to normal ones |
+
+**Everything else is kept and reported as a mistake**, such as `/`, `_`, `#`, letters from other alphabets, and `O` typed for `0`.
+
+While checking this, I found one foreign letter (`ı`) was being silently changed to `I`. That broke your rule of never correcting automatically, so I fixed it. I also added curly quotes, bullets and more invisible characters to the clean-up.
+
+## Checks applied after that
+1. **Is it another ID?** A PAN, GSTIN, DIN or FCRN is named as such.
+2. **Is it a CIN or an LLPIN?** This is judged by length and the number of digits. Anything else is "not a CIN or LLPIN".
+3. **Is each part right?** Every part is checked, and all the mistakes are listed, not just the first.
+4. **Does anything look odd?** For example, a company marked both listed and private gets "Check details".
+
+People can then filter the results by result, state and type. The full list is in [docs/RULES.md](docs/RULES.md), and the code is `split()` and `tidy()` in [checker.js](js/checker.js).
+
+**One limit:** if someone pastes two Excel columns, such as company name and CIN, each name shows up as its own "Not valid" row.
+
+To put this on the live page:
+
+```bash
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker" && git add -A && git commit -m "Show duplicates once and improve clean-up" && git push
+```
+
+---
+
+## User (02 Jan 2027, 01:53 IST)
+
+I've pushed it
+
+---
+
+## Claude (02 Jan 2027, 01:54 IST)
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan - I'll confirm the push reached GitHub and test the new version on the live page.</summary>
+
+
+```json
+{
+  "intro": "I'll confirm the push reached GitHub and test the new version on the live page.",
+  "scope": "continuation",
+  "items": [
+    {
+      "content": "Confirm the push and live files",
+      "status": "in_progress"
+    },
+    {
+      "content": "Test duplicates on the live page",
+      "status": "pending"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Confirm the push and compare live files with local ones</summary>
+
+
+```json
+{
+  "description": "Confirm the push and compare live files with local ones",
+  "timeout": 90000
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+git status --short; git log --oneline -1; [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)" ] && echo "GitHub matches local"
+U=https://saarthak1234.github.io/FileSure_Assignment
+for i in $(seq 1 9); do curl -s -m 5 "$U/index.html?$RANDOM" | cmp -s - index.html && break; sleep 5; done
+for f in index.html styles.css js/app.js js/checker.js js/codes.js js/csv.js; do (curl -s -m 15 "$U/$f?$RANDOM" | cmp -s - "$f" && echo "same $f" || echo "DIFFERENT $f") & done; wait
+```
+
+</details>
+
+<details><summary>Tool used: mcp__Claude_Browser__browser_batch</summary>
+
+
+```json
+{
+  "actions": [
+    {
+      "name": "navigate",
+      "input": {
+        "url": "https://saarthak1234.github.io/FileSure_Assignment/"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "const i=document.querySelector('#input'),T=s=>document.querySelector(s)?.innerText.replace(/\\s+/g,' ');document.querySelector('[data-tab=list]').click();const list=T('.overview h2')+' | '+T('.overview div+div p')+' | '+T('.pager p');document.querySelector('[data-tab=mine]').click();i.value='AAA-1234\\n“aaa 1234”\\n• L17110MH1973PLC019786\\nL17110/MH1973PLC019786';document.querySelector('#form').requestSubmit();({list,mine:T('table')})"
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "onlyErrors": true
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__wrap_up</summary>
+
+
+```json
+{
+  "recap": "The duplicate and clean-up changes are live and work on the public page. Still to do before tonight's 11:59 pm India time deadline: record the video, refresh the chat file and submit."
+}
+```
+
+</details>
+
+The new version is live and working: https://saarthak1234.github.io/FileSure_Assignment/
+
+Your push reached GitHub, and the page's files online match your Mac exactly. On the live page:
+- **Duplicates:** "List example" now shows 39 numbers and says "1 duplicate removed".
+- **Clean-up:** a number in curly quotes and one after a bullet were both read correctly.
+- **Mistakes:** `L17110/MH1973PLC019786` is still reported as not valid, because `/` isn't removed.
+
+If you still see the old version, press `Cmd + Shift + R`.
+
+## Left to do today
+The deadline is **tonight at 11:59 pm India time**.
+
+1. **Record the video**, 5 to 10 minutes with your camera on and in your own words.
+2. **Refresh the chat file.** The one on GitHub stops before the page went live, so it's missing our latest messages. Once you've finished chatting, run:
+
+```bash
+python3 "/Users/saarthakagarwal0408/FileSure assignment/export-chats.py" --hide-private
+```
+
+```bash
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker" && git add -A && git commit -m "Update AI chats" && git push
+```
+
+3. **Open [chat.md on GitHub](https://github.com/Saarthak1234/FileSure_Assignment/blob/main/ai-chats/chat.md)** and check that your own messages show in full.
+4. **Submit** the live link, the repo link and the video from the [Send your work](https://careers.filesure.in/project/send) tab.
+
+I'd stop changing the page now unless you spot a real problem, so the video matches what the reviewers open.
+
+---
+
+## User (02 Jan 2027, 01:58 IST)
+
+Also add comments for every block in every file of the code so that it is easy to understand as well as explain
+
+---
+
+## Claude (02 Jan 2027, 01:58 IST)
+
+I'll add comments inside the functions, styles, page and tests. They'll be comments only, and I'll check by script that no working code changes.
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan - I'll add a plain-English comment to every block in every code file, then prove the code itself didn't change.</summary>
+
+
+```json
+{
+  "intro": "I'll add a plain-English comment to every block in every code file, then prove the code itself didn't change.",
+  "scope": "continuation",
+  "items": [
+    {
+      "content": "Read the files that need comments",
+      "status": "in_progress"
+    },
+    {
+      "content": "Comment the JavaScript files",
+      "status": "pending"
+    },
+    {
+      "content": "Comment the styles, page and tests",
+      "status": "pending"
+    },
+    {
+      "content": "Prove nothing else changed",
+      "status": "pending"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Read the styles</summary>
+
+
+```json
+{
+  "command": "cd \"/Users/saarthakagarwal0408/FileSure assignment/cin-checker\"; git status --short; cat styles.css",
+  "description": "Read the styles"
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Read the page, code lists and tests</summary>
+
+
+```json
+{
+  "command": "cd \"/Users/saarthakagarwal0408/FileSure assignment/cin-checker\"; cat index.html js/codes.js package.json .gitignore; echo =======; cat tests/checker.test.js",
+  "description": "Read the page, code lists and tests"
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan</summary>
+
+
+```json
+{
+  "advance": true
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Add comments to the JavaScript files with a checked insertion script</summary>
+
+
+```json
+{
+  "description": "Add comments to the JavaScript files with a checked insertion script"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+cat > "$TMPDIR/c.py" <<'E'
+# Adds whole comment lines above chosen lines. A number after the anchor picks which match.
+bad=0
+def add(path, items, kind):
+    global bad
+    lines=open(path).read().split('\n'); put={}
+    for it in items:
+        a,c=it[0],it[1]; n=it[2] if len(it)>2 else None
+        hits=[i for i,l in enumerate(lines) if l.strip().startswith(a)]
+        if not hits or (n is None and len(hits)!=1) or (n and len(hits)<n): print('!!',path,a,len(hits)); bad+=1; continue
+        i=hits[(n or 1)-1]; ind=lines[i][:len(lines[i])-len(lines[i].lstrip())]
+        put.setdefault(i,[]).extend({'js':f'{ind}// {t}','css':f'{ind}/* {t} */','html':f'{ind}<!-- {t} -->'}[kind] for t in c.split('\n'))
+    out=[]
+    for i,l in enumerate(lines): out+=put.get(i,[]); out.append(l)
+    if not bad: open(path,'w').write('\n'.join(out))
+add('js/checker.js',[
+(".normalize('NFKC')","Full-width and styled characters become normal ones."),
+(r".replace(/[\u00AD","Remove characters nobody can see, such as zero-width spaces."),
+(r".replace(/[\u2010","Every kind of dash becomes a plain hyphen."),
+(".trim()","Remove spaces, quotes, brackets and bullets around the number."),
+(r".replace(/^\d{1,5}","Remove a list number, such as \"12.\" or \"3)\"."),
+(".replace(/^(?:CIN|LLPIN)","Remove a label, such as \"CIN:\" or \"LLPIN No.\"."),
+(r".replace(/[\s-]+/g","Remove spaces and hyphens inside the number."),
+(".replace(/[a-z]/g","Small letters become capitals."),
+("let options = [''];","Start with one empty guess and grow it one character at a time.\nA character with two look-alikes, such as 0 for O or D, doubles the guesses."),
+("return options.filter((code)","Keep only the guesses that are real codes."),
+("const wrong = [...new Set","Collect each wrong character once, so \"AAB\" is reported as A and B."),
+("let at = 0;","Move along the number, taking 1, 5, 2, 4, 3 and then 6 characters."),
+("const match = id.match(/^([A-Z])","One letter, digits, two letters, digits, three letters, digits."),
+("if (digits && !onlyDigits(text))","Industry code, year and registration number: every character must be a digit."),
+("if (key === 'listing') {","Listing letter: only L or U is allowed."),
+("if (key === 'state') {","State code: look it up in the list of accepted codes."),
+("if (WRONG_STATES[text]) {","A known mix-up, such as CG for Chhattisgarh, gets a more helpful message."),
+("const codes = toKnownCodes(text, Object.keys(STATES));","Otherwise see if it is a mistyped code. Suggest one only if there is a single match."),
+("if (key === 'year') {","Year: not in the future, and not before company registration began."),
+("if (key === 'type') {","Company type: look it up in the list, and try look-alikes if it is not there."),
+("return { meaning: key === 'industry'","The industry code and registration number only need to be digits, checked above."),
+("const result = { kind: 'Company'","Start with an empty result and fill it in below."),
+("if (id.length !== CIN_LENGTH) {","WRONG LENGTH: say how many characters are missing or extra."),
+("const uneven = splitUneven(id);","Then try to find which part is the wrong length. If that is unclear, stop here."),
+("if (part.text.length === part.size) {","This part has the right length, so check it as normal."),
+("const found = part.text.length;","This part is the short or long one."),
+("const values = {};","RIGHT LENGTH: check all six parts. values keeps the good ones.\ncorrected rebuilds the number with any fixes, to use as the suggestion."),
+("if (result.problems.length) {","Something is wrong. Offer the corrected number only if it passes every check itself."),
+("const type = TYPES[values.type];","Everything is right, so turn the codes into words for the page."),
+("if (values.listing === 'L' && type.closed)","WARNINGS: the format is valid, but these combinations are worth a second look."),
+("const result = { kind: 'LLP'","Start with an empty result and fill it in below."),
+("if (id.length !== 7) {","Wrong length: nothing more can be checked."),
+("const letters = id.slice(0, 3);","Cut it into three letters and four digits, and check each half."),
+("result.parts = [","The two halves, for the breakdown on the page."),
+("if (!result.problems.length) {","Valid: write it in the usual style, with a hyphen."),
+("const id = tidy(raw);","Clean the text, then gather what is needed to decide what it is."),
+("if (other) {","Another ID, such as a PAN: say so instead of listing CIN errors."),
+("result = checkCin(id, thisYear);","Roughly as long as a CIN, with enough digits: treat it as a CIN, even if it has mistakes."),
+("result = checkLlpin(id);","Roughly as long as an LLPIN, with letters and digits: treat it as an LLPIN."),
+("result = {","Nothing matches: explain what both numbers look like."),
+("result = { kind: null","Add anything still missing, then set the final status."),
+("let line = 1;","The current line number, and how far the line count has reached."),
+("for (const chunk of text.matchAll","Each chunk is the text between two separators."),
+("for (let i = lineStart;","Count the new lines passed since the last chunk."),
+("const words = [...chunk[0]","Split the chunk at spaces, and skip it if it is blank."),
+("const raw = chunk[0].trim();","Otherwise the whole chunk is one entry, such as \"L17110 MH 1973 PLC 019786\"."),
+("const seen = new Map();","Remembers each number already met, so a repeat can be added to it."),
+("const key = tidy(entry.raw)","Compare cleaned-up numbers. If nothing is left after cleaning, compare the text as typed."),
+("if (seen.has(key))","Seen before: only note where it was repeated. New: check it and keep the result."),
+],'js')
+add('js/csv.js',[
+("let text = String(value","An empty cell stays empty instead of saying \"undefined\"."),
+("return /[\",","Text with a comma, quote or new line goes inside quotes."),
+("const rows = results.map","One row for each result, in the same order as the headings below."),
+("const head = [","The heading row."),
+("return [head, ...rows]","Commas between cells, and a new line after each row."),
+],'js')
+add('js/app.js',[
+("const input = $('input');","The text box, the results area and the four switcher buttons."),
+("for (const [key, value] of Object.entries(props))","Names starting with \"on\", such as onclick, are actions. The rest are attributes."),
+("node.append(...children","Skip empty children, so callers can write: condition && el(...)."),
+("const plain = r.suggestion.replace","Compare the suggestion with what was entered, one character at a time.\noffset allows for the hyphen in an LLPIN, which the entered number has lost."),
+("const pieces = [];","Keep the text between copies as it is, and swap only the copies themselves."),
+("run({ keepView: true });","Check again, and move the keyboard to the results without scrolling."),
+("const [first, ...others]","The lines this number was entered on. The first is already in the Line column."),
+("const last = others.pop();","Write the lines as a sentence, such as \"3, 5 and 9\"."),
+("if (r.status === 'invalid') return null;","A number that is not valid has no facts to describe."),
+("const office = r.office ?","Mention the registrar office only when the code names one."),
+("el('div', { class: 'single-head' }","The number and its status badge, then the summary and any repeats."),
+("(r.problems.length || r.warnings.length) ?","Every problem and warning, then the suggestion and the breakdown."),
+("const whole = r.parts.map","Without a full breakdown, show the number as plain text."),
+("const group = GROUPS.find((g) => g.key === r.status);","The first three cells are the same for every result."),
+("if (r.status === 'invalid') {","Not valid: one wide cell with the reasons. Otherwise: a cell for each fact."),
+("const note = r.warnings.length > 0","Warnings go on a second line, under the facts."),
+("const radius = 84;","The circle's size, and its length all the way around, which the slices share."),
+("const used = GROUPS.filter","Only groups with results get a slice. The gap separates slices when there are several."),
+("let start = 0;","Draw each slice as a dash on the circle, starting where the last one ended."),
+("return el('div', { class: 'ring' }","The slices, with the total in the middle."),
+("return el('div', { class: 'groups'","One button for each group. Empty groups are switched off."),
+("const counts = new Map();","Count how many results have each value, then sort the biggest first."),
+("const visible = expanded[field]","Show five until the user asks for all."),
+("return el('section', { class: 'ranking' }","The heading, one button for each value, and \"Show all\" if there are more than five.\n--size is the bar's length compared with the biggest."),
+("const counts = { valid: 0","Count each status for the ring and the list beside it."),
+("const usable = results.filter","Only readable numbers have a type, and only companies have a state."),
+("const rows = matching();","The rows that match the filters, and where the current page starts."),
+("const active = Object.entries(filter);","The main heading says the most important thing: errors first, then warnings, then all good."),
+("el('section', { class: 'overview' }","PART 1: the ring chart, the main finding and the result groups."),
+("usable.length > 1 ?","PART 2: states and types, shown when there are at least two readable numbers."),
+("el('div', { class: 'table-head' }","PART 3: the table heading, the active filters and the download button."),
+("rows.length ? el('table'","PART 4: the table, with only the current page of rows, then the page controls."),
+("const pages = Math.ceil(count / pageSize);","How many pages there are, and the first row on this one."),
+("const near = [...new Set(","The page numbers to show. Dots fill any gap between them."),
+("const sizes = el('select'","The \"Rows per page\" menu. Changing it keeps the first visible row in view."),
+("return el('div', { class: 'pager' }","Put together: the row range, the menu, then Previous, the pages and Next."),
+("const content = results.length > 1","Two or more numbers: dashboard. One: single result. None: the guide."),
+("if (filter[field] === value) delete","The same filter again removes it."),
+("page = 1;","Start from the first page of the new results, and redraw.",1),
+("const target = [...output","Find the new copy of the button that was used."),
+("el('a', { href: url","Click a temporary link to save the file, then free the memory."),
+("if (key === tab && input.value.trim())","Nothing to do if this button is already selected."),
+("saved[tab] = input.value;","Keep the current text, then show the text for the chosen button."),
+("$('tabs').style.setProperty","Slide the highlight, and mark the selected button for screen readers."),
+("run();\n" if False else "input.scrollTop = 0;","Show the first line, then fade the new text and results in."),
+("results = checkList(input.value);","Check everything in the box."),
+("if (!keepView) {","New text starts fresh, without old filters or page numbers."),
+("$('clear').hidden = !input.value;","Update the small texts: the Clear button, the hint, the count and the spoken summary.",1),
+("draw();","Finally, show the results.",-1),
+("event.preventDefault();","Stop the browser reloading the page, and check at once."),
+("if (!results.length) {","Nothing entered: say what to do. Otherwise bring the results into view."),
+],'js')
+if bad: raise SystemExit('anchors to fix')
+E
+cp -R js "$TMPDIR/js_before"; python3 "$TMPDIR/c.py"
+```
+
+</details>
+
+One anchor matched in three places, so the script correctly wrote nothing to that file. I'll make it exact, then do the styles, page, code lists and tests too.
+
+<details><summary>Tool used: Bash - Correct the anchors and comment every code file</summary>
+
+
+```json
+{
+  "description": "Correct the anchors and comment every code file"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+git checkout -q --no-overlay 2>/dev/null; git diff --stat
+python3 - <<'E'
+import os
+p=os.environ['TMPDIR']+'/c.py'; s=open(p).read()
+s=s.replace('("result = {","Nothing matches: explain what both numbers look like.")','("result = {","Nothing matches: explain what both numbers look like.",2)')
+s=s.replace("i=hits[(n or 1)-1]","i=hits[-1] if n==-1 else hits[(n or 1)-1]")
+# a missed anchor anywhere must stop every file
+s=s.replace("if not bad: open(path,'w').write('\\n'.join(out))","pending.append((path,'\\n'.join(out)))").replace("bad=0\n","bad=0\npending=[]\n",1)
+tail="if bad: raise SystemExit('anchors to fix')"
+more=r'''
+add('js/codes.js',[
+("AN: state(","Whole states and union territories, from A to Z by code."),
+("CG: 'CT',","Chhattisgarh: CG is used elsewhere, but CINs use CT."),
+("LA: 'LH',","Ladakh: LA is used elsewhere, but CINs use LH."),
+("PTC: {","The most common types."),
+("NPL: {","Not-for-profit and government companies."),
+("FTC: {","Companies with foreign owners. FLC has a note because its meaning is not confirmed."),
+("GAP: {","Companies limited by guarantee, then companies with unlimited liability."),
+],'js')
+add('styles.css',[
+(":root {","STYLES: how the page looks. Sections, in order: shared settings, input box, single result,\n   list dashboard, results table, page controls, footer, then changes for smaller screens."),
+("color-scheme: light;","Colours and fonts used everywhere. Change one here and it changes across the page."),
+("--good: #17693f;","Text and background colours for valid, check details and not valid."),
+("--ring-invalid:","Stronger versions of the same three, for the ring chart and symbols."),
+("--sans: Geist","Normal text, and a fixed-width font for numbers so characters line up."),
+("* { box-sizing","Basics for the whole page: text, width, headings, links and buttons."),
+(":focus-visible","The outline that shows keyboard users where they are."),
+(".sr {","Text for screen readers only."),
+("h1 { font-size","The title grows with the screen, between 32 and 44 pixels."),
+(".tabs::before","The white highlight that slides behind the selected button."),
+(".tabs button {","The four buttons on top of the highlight."),
+(".entry { margin-top","The white card around the text box. It glows when the box is in use."),
+(".fade {","The short fade when switching between examples."),
+(".entry-bar {","The bar under the text: count on the left, Clear and Check on the right."),
+(".main, .quiet","The two button styles: filled for the main action, plain for the rest."),
+(".hint {","The red message shown when the box is empty."),
+(".badge {","The coloured label for a single result."),
+(".single-head {","Single result: number and badge, summary, then problems and warnings."),
+(".parts { display: flex","The part-by-part breakdown of one number. Wrong parts are red."),
+(".fix { display","The \"Did you mean\" line: suggestion, highlighted change and button."),
+(".ring { position","The ring chart, with the total placed over its centre."),
+(".slice { fill","The coloured slices. When one is selected, the others fade."),
+(".groups { margin","The list beside the ring: symbol, name, count and share."),
+(".groups i, .result i","The round symbols, used here and in the table."),
+(".rankings { display","States and types: side by side if there is room, otherwise one above the other."),
+(".ranking button::before","The bar under each name: a pale track, then a purple bar as long as --size."),
+(".table-head { display","Above the table: heading, active filters and the download button."),
+("th { position","Headings stay at the top while the list scrolls."),
+(".row-invalid, .row-invalid:hover","Light red and light yellow rows for results that need attention."),
+(".line-no { width","The first three columns: line, number and result, kept as narrow as they can be."),
+(".id span + span","Small gaps between the parts of a number. Wrong parts are red and underlined."),
+(".fact { font","The facts. The company type is darkest, as it matters most."),
+(".id-title {","Small adjustments for the single result and the results area."),
+(".pager nav {","Previous, page numbers and Next. The current page is filled in."),
+(".page-of {","\"Page 1 of 2\" is for phones only. Larger screens show page numbers."),
+(".empty {","Shown when no result matches the filters."),
+("footer { padding","Footer"),
+("@media (max-width: 900px)","TABLETS AND PHONES: the breakdown stacks, and the table becomes cards."),
+(".result { order: -3","Card order: result and line on top, then the number, then everything else."),
+(".fact:has(+","A dot between facts, such as \"Company · Private limited\"."),
+("@media (max-width: 600px)","PHONES: larger touch targets, and one column instead of two."),
+(".overview { grid-template-columns: minmax(0, 1fr)","The ring moves above the result groups."),
+("textarea { font-size: 16px; }","Below 16 pixels, iPhones zoom in when the box is tapped."),
+("@media (prefers-reduced-motion","For people who ask their device for less movement."),
+("@media (max-width: 420px)","SMALL PHONES: smaller switcher text, and the buttons go under the count."),
+],'css')
+add('index.html',[
+('<meta charset',"Basics: character set, phone-friendly width, and the title and description for search results."),
+('<link rel="icon"',"The small tick icon in the browser tab, drawn here so no image file is needed."),
+('<link rel="preconnect" href="https://fonts.googleapis.com">',"The Geist fonts, from Google Fonts. Pasted numbers are never sent there."),
+('<form id="form"',"The input card. Check or Ctrl+Enter submits it, and run() in js/app.js reads the text."),
+('<div class="entry-bar">',"The count of numbers entered, then the buttons. Clear appears once there is text."),
+('<p id="hint"',"Empty until someone presses Check with nothing entered."),
+('<noscript>',"Shown only if JavaScript is switched off."),
+],'html')
+T=lambda name,c:("test('"+name,c)
+add('tests/checker.test.js',[
+T('reads the example from the brief',"The most basic check: the CIN in the brief gives the right facts."),
+("for (const [cin, state] of Object","One test for each real number above: it must be valid and in the right state."),
+T('every state and type code',"Every code in codes.js works, so a typing slip in the lists is caught."),
+T('LLPIN is valid',"An LLPIN is accepted in any style, and never claims facts it does not contain."),
+T('ignores spacing',"Harmless differences in how people write a number do not matter."),
+T('says exactly what is wrong',"Each kind of mistake gets its own message. Left: the input. Right: words the message must contain."),
+T('reports every problem',"Four mistakes in one number give four messages."),
+T('suggests a fix',"Look-alikes such as O and 0 get a suggestion, but the number still counts as not valid."),
+T('makes no suggestion',"No suggestion when the right answer is not clear."),
+T('warns when listed',"Listed and private together is a warning. Unlisted and private is normal."),
+T('splits lists',"Cutting up a list: blank lines are skipped, and each entry keeps its line and position."),
+T('shows a repeated',"The same number in three styles becomes one result that remembers all three lines."),
+T('joins repeated mistakes',"Repeated mistakes join too, but a mistyped number never joins the correct one."),
+T('cleans up harmless',"Every kind of clean-up in tidy(). All of these must read as the same CIN."),
+T('reports other characters',"Characters that are not harmless must be reported, including letters from other alphabets."),
+T('long runs of spaces',"Very long runs of one character must not freeze the page."),
+T('handles very long input',"20,000 numbers, and one enormous entry, must finish quickly."),
+T('CSV quotes text',"The download: safe from formulas, and one row for a repeated number with its lines."),
+],'js')
+'''
+s=s.replace(tail,more+tail+"\nfor path,text in pending: open(path,'w').write(text)")
+open(p,'w').write(s)
+E
+python3 "$TMPDIR/c.py" && git diff --stat
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan</summary>
+
+
+```json
+{
+  "done": [
+    1,
+    2,
+    3
+  ],
+  "start": 4
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Apply comments, prove only comments were added, and run tests</summary>
+
+
+```json
+{
+  "description": "Apply comments, prove only comments were added, and run tests"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+python3 - <<'E'
+import os,re
+p=os.environ['TMPDIR']+'/c.py'; s=open(p).read()
+for a in ['.tabs button {','.entry-bar {','.pager nav {','.page-of {']:
+    s=re.sub(r'(\("'+re.escape(a)+r'",".*")\),',r'\1,1),',s)
+s=s.replace(r'Sections, in order: shared settings, input box, single result,\n   list dashboard, results table, page controls, footer, then changes for smaller screens.',r'\nOrder: shared settings, input box, single result, list dashboard, table, page controls, footer, smaller screens.')
+open(p,'w').write(s)
+E
+python3 "$TMPDIR/c.py" || exit 1
+# every change must be an added, whole-line comment
+git diff -U0 | grep -E '^[-+]' | grep -vE '^(\+\+\+|---)' | grep -vE '^\+\s*(//.*|/\*.*\*/|<!--.*-->)$' && echo "NON-COMMENT CHANGE" || echo "only comment lines added"
+git diff --stat
+(for f in js/*.js; do node --check $f || echo bad $f; done) & (npm test 2>&1 | grep -E '^not ok|^# (pass|fail)') & (curl -s -m 3 -o /dev/null -w '4173 %{http_code}\n' localhost:4173; curl -s -m 3 -o /dev/null -w '4174 %{http_code}\n' localhost:4174) & wait
+sed -n '/^export function tidy/,/^}/p;/^function checkCin/,/^}/p' js/checker.js
+sed -n '/^function drawList/,/^}/p;/^function run/,/^}/p' js/app.js
+grep -n '^export function\|^function\|^run();\|^import' js/*.js; grep -n 'script type' index.html
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__wrap_up</summary>
+
+
+```json
+{
+  "recap": "All seven code files now have plain-English comments, and a check confirmed that only comment lines were added. All 43 tests pass. Nothing is committed or pushed yet."
+}
+```
+
+</details>
+
+Every code file now has comments on its main blocks, inside the functions as well as above them. I checked that **only comment lines were added**, and all 43 tests pass, so the page works exactly as before. `package.json` has none because that file type doesn't allow them.
+
+## Walking through the code
+Open the files in this order. These are points to explain in your own words, not a script to read.
+
+**1. Start: [index.html:63](index.html:63)** loads `app.js`. Its last line, [app.js:560](js/app.js:560), calls `run()`. The box is empty, so the guide shows.
+
+**2. The centre: [`run()`](js/app.js:499)** is called by paste, Check, the examples and "Use this". It sends the text to be checked, then draws the results.
+
+**3. The checking, all in `checker.js`:**
+
+| Order | Function | Job |
+|---|---|---|
+| 1 | [`checkList()`](js/checker.js:360) | Manages the whole list and joins duplicates |
+| 2 | [`split()`](js/checker.js:329) | Cuts the text into separate numbers |
+| 3 | [`check()`](js/checker.js:293) | Decides if each one is a CIN, an LLPIN or something else |
+| 4 | [`tidy()`](js/checker.js:48) | Cleans up spaces, dashes and labels |
+| 5 | [`checkCin()`](js/checker.js:178) or [`checkLlpin()`](js/checker.js:246) | Checks the whole number |
+| 6 | [`readPart()`](js/checker.js:123) | Checks one part of a CIN, using the lists in [codes.js](js/codes.js) |
+
+**4. Back to the page: [`draw()`](js/app.js:419)** chooses the guide, one result ([`drawSingle()`](js/app.js:158)) or the dashboard ([`drawList()`](js/app.js:305)).
+
+**5. What people can do next:** filter with [`setFilter()`](js/app.js:428), accept a fix with [`applyFix()`](js/app.js:117), or download with [`toCsv()`](js/csv.js:21).
+
+## A good example to trace
+Use `L1711OMH1973PLC019786`, which has the letter O instead of a zero:
+1. `tidy()` leaves the O alone, because we never correct automatically.
+2. It has 21 characters, so it goes to `checkCin()`, which cuts it into six parts.
+3. `readPart()` finds the O in the industry code and returns the problem and a possible fix.
+4. `checkCin()` checks the corrected number, and suggests it only if it passes.
+5. The page shows the error and "Use this". Clicking it runs `applyFix()`, then `run()` again.
+
+**The main design point:** the rules (`checker.js`) know nothing about the page (`app.js`). That's why the rules can be tested on their own, and why a new state code is one added line in `codes.js`.
+
+## Push it
+This also refreshes the chat file:
+
+```bash
+python3 "/Users/saarthakagarwal0408/FileSure assignment/export-chats.py" --hide-private
+```
+
+```bash
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker" && git add -A && git commit -m "Add comments to every block and update AI chats" && git push
+```
+
+---
+
+## User (02 Jan 2027, 02:04 IST)
+
+I also want you to add a ? mark button, which when anyone hovers automatically shows a very concise summary of everything that is done on the page, for better uderstanding for the user
+
+---
+
+## Claude (02 Jan 2027, 02:05 IST)
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan - I'll add a "?" beside the title that opens a short summary on hover, and on tap for phones, which have no hover.</summary>
+
+
+```json
+{
+  "intro": "I'll add a \"?\" beside the title that opens a short summary on hover, and on tap for phones, which have no hover.",
+  "scope": "continuation",
+  "items": [
+    {
+      "content": "Add the help button and summary",
+      "status": "in_progress"
+    },
+    {
+      "content": "Test hover, tap and keyboard",
+      "status": "pending"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Add the help button, its styles and its behaviour</summary>
+
+
+```json
+{
+  "description": "Add the help button, its styles and its behaviour"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+python3 - <<'E'
+def edit(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a[:60],s.count(a)); s=s.replace(a,b)
+    open(p,'w').write(s)
+edit('index.html',[
+("    <h1>Check a CIN or LLPIN</h1>\n","""    <!-- Title, with a "?" that opens a short summary of the page. showHelp() in js/app.js opens and closes it. -->
+    <div class="title">
+      <h1>Check a CIN or LLPIN</h1>
+      <div id="help" class="help">
+        <button type="button" id="help-button" aria-label="What this page does" aria-expanded="false" aria-controls="help-text">?</button>
+        <div id="help-text" class="help-text" hidden>
+          <div>
+            <h2>What this page does</h2>
+            <ul>
+              <li><strong>Reads</strong> each number: listing, state, year and company type.</li>
+              <li><strong>Finds mistakes</strong> and marks the exact part that is wrong.</li>
+              <li><strong>Suggests a fix</strong> when the answer is clear. You decide whether to use it.</li>
+              <li><strong>Tidies up</strong> spaces, dashes and duplicates for you.</li>
+              <li><strong>Sorts a list</strong> by result, state or type. Click one to filter, then download it.</li>
+            </ul>
+            <p>It checks the format, not whether the company exists.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+"""),("styles.css?v=3","styles.css?v=4"),("app.js?v=3","app.js?v=4")])
+edit('styles.css',[("/* Switcher above the box. --tab","""/* The "?" beside the title, and the summary it opens. */
+.title { position: relative; display: flex; align-items: center; gap: 14px; }
+.help { flex: none; }
+.help button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--purple); border-radius: 50%; background: #fff; color: var(--purple); font-size: 17px; font-weight: 600; }
+.help button:hover, .help [aria-expanded=true] { background: var(--purple); color: #fff; }
+/* A larger invisible area around the small circle, so it is easy to tap. */
+.help button { position: relative; }
+.help button::after { content: ""; position: absolute; inset: -7px; }
+/* The space above the card is part of it, so it stays open while the mouse moves down to it. */
+.help-text { position: absolute; z-index: 5; top: 100%; left: 0; width: min(100%, 460px); padding-top: 10px; }
+.help-text > div { padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 12px 32px #19283929; font-size: 15px; animation: fade .18s ease-out; }
+.help-text h2 { font-size: 17px; }
+.help-text ul { display: grid; gap: 7px; margin: 10px 0 12px; padding: 0; list-style: none; }
+.help-text p { padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+/* Switcher above the box. --tab""")])
+edit('js/app.js',[("// ACTION: the switcher buttons above the box.","""// Opens or closes the "?" summary beside the title. Used by: the help actions below.
+function showHelp(open) {
+  $('help-text').hidden = !open;
+  $('help-button').setAttribute('aria-expanded', String(open));
+}
+
+// ACTION: the "?" summary. A mouse opens it by hovering and closes it by leaving.
+// Phones have no hover, so a tap opens or closes it. So does Enter on a keyboard.
+let hovering = false;
+const help = $('help');
+help.addEventListener('pointerenter', (event) => {
+  if (event.pointerType === 'mouse') showHelp(hovering = true);
+});
+help.addEventListener('pointerleave', (event) => {
+  if (event.pointerType === 'mouse') showHelp(hovering = false);
+});
+// A click while hovering keeps it open, so it does not vanish under the mouse.
+$('help-button').addEventListener('click', () => showHelp(hovering || $('help-text').hidden));
+// Escape, a tap elsewhere or moving on with the keyboard closes it.
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') showHelp(false); });
+document.addEventListener('pointerdown', (event) => { if (!help.contains(event.target)) showHelp(false); });
+$('help-button').addEventListener('blur', () => { if (!hovering) showHelp(false); });
+
+// ACTION: the switcher buttons above the box.""")])
+E
+node --check js/app.js; npm test 2>&1 | grep -E '^# (pass|fail)'
+```
+
+</details>
+
+<details><summary>Tool used: mcp__Claude_Browser__preview_start</summary>
+
+
+```json
+{
+  "name": "cin-checker"
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__update_plan</summary>
+
+
+```json
+{
+  "advance": true
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__Claude_Browser__browser_batch</summary>
+
+
+```json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://localhost:4173/?v=40"
+      }
+    },
+    {
+      "name": "find",
+      "input": {
+        "query": "What this page does"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "const r=document.querySelector('#help-button').getBoundingClientRect();[innerWidth,r.x+r.width/2,r.y+r.height/2,document.querySelector('#help-text').hidden]"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.5
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Centre the help card under its button</summary>
+
+
+```json
+{
+  "description": "Centre the help card under its button"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+python3 - <<'E'
+s=open('styles.css').read()
+for a,b in [
+(".title { position: relative; display: flex;",".title { display: flex;"),
+(".help { flex: none; }",".help { position: relative; flex: none; }"),
+("/* The space above the card is part of it, so it stays open while the mouse moves down to it. */","/* The card sits centred under the button. The space above it is part of it, so it stays open\n   while the mouse moves down to it. */"),
+("top: 100%; left: 0; width: min(100%, 460px); padding-top: 10px; }","top: 100%; left: 50%; width: 460px; padding-top: 10px; transform: translateX(-50%); }"),
+("  .pager { justify-content: space-between; }\n","  /* The help card uses the full width instead of sitting under the button. */\n  .title { position: relative; }\n  .help { position: static; }\n  .help-text { left: 0; width: 100%; transform: none; }\n\n  .pager { justify-content: space-between; }\n"),
+]:
+    assert s.count(a)==1,a; s=s.replace(a,b)
+open('styles.css','w').write(s)
+E
+npm test 2>&1 | grep -E '^# (pass|fail)'
+```
+
+</details>
+
+<details><summary>Tool used: mcp__Claude_Browser__browser_batch</summary>
+
+
+```json
+{
+  "actions": [
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://localhost:4173/?v=41"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "hover",
+        "coordinate": [
+          558,
+          88
+        ]
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "hover",
+        "coordinate": [
+          558,
+          110
+        ]
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "hover",
+        "coordinate": [
+          500,
+          220
+        ]
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "'open while on card: '+!document.querySelector('#help-text').hidden"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "left_click",
+        "coordinate": [
+          558,
+          88
+        ],
+        "action_summary": "Clicks the ? button"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "'open after click: '+!document.querySelector('#help-text').hidden"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "hover",
+        "coordinate": [
+          1100,
+          600
+        ]
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "const t=document.querySelector('#help-text'),b=document.querySelector('#help-button'),o={closedAfterLeave:t.hidden};b.focus();b.click();o.keyOpen=!t.hidden;document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));o.escClosed=t.hidden;b.click();document.querySelector('#input').focus();o.blurClosed=t.hidden;b.click();document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));o.outsideClosed=t.hidden;o"
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 620,
+        "height": 800
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "document.querySelector('#help-button').click();const q=document.querySelector('#help-text').getBoundingClientRect();[q.left,q.right,innerWidth,document.documentElement.scrollWidth]"
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "mobile"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://localhost:4173/?v=42"
+      }
+    },
+    {
+      "name": "javascript_tool",
+      "input": {
+        "action": "javascript_exec",
+        "text": "document.querySelector('#help-button').click();document.documentElement.scrollWidth"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.6
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "width": 320,
+        "height": 700
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.5
+      }
+    },
+    {
+      "name": "read_console_messages",
+      "input": {
+        "onlyErrors": true
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "desktop"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: Bash - Fit the title on one line on phones and correct a word</summary>
+
+
+```json
+{
+  "description": "Fit the title on one line on phones and correct a word"
+}
+```
+
+```
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker"
+python3 - <<'E'
+for p,a,b in [('styles.css',"  .title { position: relative; }\n","  .title { position: relative; gap: 10px; }\n  /* Slightly smaller, so the title and the \"?\" fit on one line. */\n  h1 { font-size: 28px; }\n"),('index.html',"<strong>Sorts a list</strong>","<strong>Groups a list</strong>")]:
+    s=open(p).read(); assert s.count(a)==1; open(p,'w').write(s.replace(a,b))
+E
+npm test 2>&1 | grep -E '^# (pass|fail)'; git status --short
+```
+
+</details>
+
+<details><summary>Tool used: mcp__Claude_Browser__browser_batch</summary>
+
+
+```json
+{
+  "actions": [
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "mobile"
+      }
+    },
+    {
+      "name": "navigate",
+      "input": {
+        "url": "http://localhost:4173/?v=43"
+      }
+    },
+    {
+      "name": "computer",
+      "input": {
+        "action": "screenshot",
+        "scale": 0.5
+      }
+    },
+    {
+      "name": "resize_window",
+      "input": {
+        "preset": "desktop"
+      }
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Tool used: mcp__ccd_turn__wrap_up</summary>
+
+
+```json
+{
+  "recap": "A \"?\" button now sits beside the title and opens a five-point summary on hover, or on a tap on phones. It was checked at laptop and phone sizes, though not on a real phone. All 43 tests pass; the button and the new code comments are not pushed yet.",
+  "ask": "Is the \"?\" summary ready for you to push?",
+  "actions": [
+    {
+      "label": "I've pushed it"
+    },
+    {
+      "label": "Change the summary"
+    }
+  ]
+}
+```
+
+</details>
+
+There's now a **?** button beside the title. Resting the mouse on it opens a short summary, with no click needed. Reload [localhost:4173](http://localhost:4173) to try it.
+
+## What the summary says
+> **What this page does**
+> - **Reads** each number: listing, state, year and company type.
+> - **Finds mistakes** and marks the exact part that is wrong.
+> - **Suggests a fix** when the answer is clear. You decide whether to use it.
+> - **Tidies up** spaces, dashes and duplicates for you.
+> - **Groups a list** by result, state or type. Click one to filter, then download it.
+>
+> It checks the format, not whether the company exists.
+
+## How it behaves
+- **Laptop:** it opens on hover, stays open while the mouse is on the card, and closes when the mouse leaves.
+- **Phone:** phones have no hover, so a tap opens it. Another tap, or tapping elsewhere, closes it.
+- **Keyboard:** Enter opens it and Escape closes it.
+
+On phones I made the title slightly smaller so it still fits on one line with the button. I tested phone sizes in a resized browser, so please try the tap once on your real phone after you push.
+
+## Where the code is
+Each part has comments, like the rest:
+- **The text:** [index.html](index.html), just under the "Title" comment
+- **Open and close:** `showHelp()` in [app.js](js/app.js)
+- **The look:** the `.help` styles in [styles.css](styles.css)
+
+## Push it
+The first command refreshes the chat file. The second sends everything, including the code comments from last time:
+
+```bash
+python3 "/Users/saarthakagarwal0408/FileSure assignment/export-chats.py" --hide-private
+```
+
+```bash
+cd "/Users/saarthakagarwal0408/FileSure assignment/cin-checker" && git add -A && git commit -m "Add help summary and code comments, update AI chats" && git push
+```
+
+The deadline is **tonight at 11:59 pm India time**, so I'd record the video right after this push.
+
 # Part 2: original chat, after the split
 
 ---
